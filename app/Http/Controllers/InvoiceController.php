@@ -193,13 +193,13 @@ class InvoiceController extends Controller
             'consignee_mode' => ['required', 'in:consigner,consignee,to_the_order'],
             'consignee_id' => ['nullable', 'exists:consigners,id'],
             'consigner_id' => ['nullable', 'exists:consigners,id'],
-            'consignee_name' => ['nullable', 'string', 'max:255'],
+            'consignee_name' => ['nullable', 'string', 'max:500'],
             'consignee_address' => ['nullable', 'string'],
             'consignee_tax' => ['nullable', 'string', 'max:100'],
             'consignee_phone' => ['nullable', 'string', 'max:100'],
             'consignee_email' => ['nullable', 'string', 'max:100'],
 
-            'buyer_name' => ['nullable', 'string', 'max:255'],
+            'buyer_name' => ['nullable', 'string', 'max:500'],
             'buyer_address' => ['nullable', 'string'],
             'buyer_tax' => ['nullable', 'string', 'max:100'],
             'buyer_phone' => ['nullable', 'string', 'max:100'],
@@ -286,7 +286,9 @@ class InvoiceController extends Controller
             ? 'TO THE ORDER'
             : (($validated['consignee_name'] ?? '') ?: ($consigner?->name ?? ''));
 
-        $invoice = DB::transaction(function () use ($validated, $consigner, $consigneeName, $items, $notifyParties, $calc, $containerNumberStr, $containersData) {
+        $settings = InvoiceSetting::getSettings();
+
+        $invoice = DB::transaction(function () use ($settings, $validated, $consigner, $consigneeName, $items, $notifyParties, $calc, $containerNumberStr, $containersData) {
             return Invoice::create([
                 'invoice_number' => $validated['invoice_number'],
                 'invoice_date' => $validated['invoice_date'],
@@ -324,8 +326,8 @@ class InvoiceController extends Controller
                 'total_packages' => (int) ($validated['total_packages'] ?? 0),
                 'package_type' => $validated['package_type'] ?? 'Wooden Bundles / Pallets',
                 'region' => $validated['region'] ?? ($consigner?->region ?: 'Gujarat'),
-                'lut_no' => $validated['lut_no'] ?? null,
-                'iso_certification' => $validated['iso_certification'] ?? null,
+                'lut_no' => $validated['invoice_format'] === 'IGST' ? null : (! empty($validated['lut_no']) ? $validated['lut_no'] : $settings->lut_rule),
+                'iso_certification' => ! empty($validated['iso_certification']) ? $validated['iso_certification'] : ($settings->iso_certification ?: 'ISO 9001:2015 IC/9534879/24'),
 
                 'supplied_by_name' => $validated['supplied_by_name'] ?? null,
                 'supplied_by_gstin' => $validated['supplied_by_gstin'] ?? null,
@@ -412,8 +414,8 @@ class InvoiceController extends Controller
             'container_number' => $invoice->container_number,
             'trailer_number' => $invoice->trailer_number,
             'buyer_po' => $invoice->buyer_po,
-            'lut_no' => $invoice->lut_no ?: '',
-            'iso_certification' => $invoice->iso_certification ?: '',
+            'lut_no' => ($invoice->invoice_format === 'IGST') ? '' : ($invoice->lut_no ?: ($settings->lut_rule ?: '')),
+            'iso_certification' => $invoice->iso_certification ?: ($settings->iso_certification ?: 'ISO 9001:2015 IC/9534879/24'),
             'origin_clause' => $settings->origin_clause ?: 'GOODS ARE OF INDIAN ORIGIN',
             'declaration' => $settings->declaration,
             'supplied_by_name' => $invoice->supplied_by_name,
@@ -515,8 +517,8 @@ class InvoiceController extends Controller
             'container_number' => $invoice->container_number,
             'trailer_number' => $invoice->trailer_number,
             'buyer_po' => $invoice->buyer_po,
-            'lut_no' => $invoice->lut_no ?: '',
-            'iso_certification' => $invoice->iso_certification ?: '',
+            'lut_no' => ($invoice->invoice_format === 'IGST') ? '' : ($invoice->lut_no ?: ($settings->lut_rule ?: '')),
+            'iso_certification' => $invoice->iso_certification ?: ($settings->iso_certification ?: 'ISO 9001:2015 IC/9534879/24'),
             'origin_clause' => $settings->origin_clause ?: 'GOODS ARE OF INDIAN ORIGIN',
             'declaration' => $settings->declaration,
             'supplied_by_name' => $invoice->supplied_by_name,
@@ -585,13 +587,13 @@ class InvoiceController extends Controller
             'consignee_mode' => ['required', 'in:consigner,consignee,to_the_order'],
             'consignee_id' => ['nullable', 'exists:consigners,id'],
             'consigner_id' => ['nullable', 'exists:consigners,id'],
-            'consignee_name' => ['nullable', 'string', 'max:255'],
+            'consignee_name' => ['nullable', 'string', 'max:500'],
             'consignee_address' => ['nullable', 'string'],
             'consignee_tax' => ['nullable', 'string', 'max:100'],
             'consignee_phone' => ['nullable', 'string', 'max:100'],
             'consignee_email' => ['nullable', 'string', 'max:100'],
 
-            'buyer_name' => ['nullable', 'string', 'max:255'],
+            'buyer_name' => ['nullable', 'string', 'max:500'],
             'buyer_address' => ['nullable', 'string'],
             'buyer_tax' => ['nullable', 'string', 'max:100'],
             'buyer_phone' => ['nullable', 'string', 'max:100'],
@@ -677,7 +679,9 @@ class InvoiceController extends Controller
             ? 'TO THE ORDER'
             : (($validated['consignee_name'] ?? '') ?: ($consigner?->name ?? $invoice->consignee_name));
 
-        DB::transaction(function () use ($invoice, $validated, $consigner, $consigneeName, $items, $notifyParties, $calc, $containerNumberStr, $containersData) {
+        $settings = InvoiceSetting::getSettings();
+
+        DB::transaction(function () use ($settings, $invoice, $validated, $consigner, $consigneeName, $items, $notifyParties, $calc, $containerNumberStr, $containersData) {
             $invoice->update([
                 'invoice_number' => $validated['invoice_number'],
                 'invoice_date' => $validated['invoice_date'],
@@ -715,8 +719,8 @@ class InvoiceController extends Controller
                 'total_packages' => (int) ($validated['total_packages'] ?? $invoice->total_packages ?? 0),
                 'package_type' => $validated['package_type'] ?? $invoice->package_type ?? 'Wooden Bundles / Pallets',
                 'region' => $validated['region'] ?? $invoice->region,
-                'lut_no' => $validated['lut_no'] ?? $invoice->lut_no,
-                'iso_certification' => $validated['iso_certification'] ?? $invoice->iso_certification,
+                'lut_no' => $validated['invoice_format'] === 'IGST' ? null : (! empty($validated['lut_no']) ? $validated['lut_no'] : ($invoice->lut_no ?: $settings->lut_rule)),
+                'iso_certification' => ! empty($validated['iso_certification']) ? $validated['iso_certification'] : ($invoice->iso_certification ?: ($settings->iso_certification ?: 'ISO 9001:2015 IC/9534879/24')),
 
                 'supplied_by_name' => $validated['supplied_by_name'] ?? $invoice->supplied_by_name,
                 'supplied_by_gstin' => $validated['supplied_by_gstin'] ?? $invoice->supplied_by_gstin,
@@ -799,8 +803,8 @@ class InvoiceController extends Controller
             'container_number' => $invoice->container_number,
             'trailer_number' => $invoice->trailer_number,
             'buyer_po' => $invoice->buyer_po,
-            'lut_no' => $invoice->lut_no ?: '',
-            'iso_certification' => $invoice->iso_certification ?: '',
+            'lut_no' => ($invoice->invoice_format === 'IGST') ? '' : ($invoice->lut_no ?: ($settings->lut_rule ?: '')),
+            'iso_certification' => $invoice->iso_certification ?: ($settings->iso_certification ?: 'ISO 9001:2015 IC/9534879/24'),
             'containers_json' => $invoice->containers_json,
         ], $invoice->shipping_logistics ?? []);
 

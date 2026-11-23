@@ -67,7 +67,7 @@ class InvoiceCalculationService
             }
         }
 
-        $amountInWords = $this->convertNumberToWords($curr === 'INR' ? $roundedAmount : $totalAmount, $curr);
+        $amountInWords = $this->convertNumberToWords($roundedAmount, $curr);
 
         return [
             'total_quantity' => round($totalQuantity, 3),

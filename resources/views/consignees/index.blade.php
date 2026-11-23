@@ -554,11 +554,10 @@
       <table class="table align-middle mb-0" id="consigneesTable">
         <thead>
           <tr>
-            <th class="ps-4" style="width: 30%;">Exporter / Legal Entity</th>
-            <th style="width: 18%;">Compliance (IEC & GSTIN)</th>
-            <th style="width: 24%;">Manufacturing Hub & Works</th>
-            <th style="width: 14%;">AD Code & Bank</th>
-            <th class="text-center" style="width: 6%;">Status</th>
+            <th class="ps-4" style="width: 36%;">Exporter / Legal Entity</th>
+            <th style="width: 22%;">Compliance (IEC & GSTIN)</th>
+            <th style="width: 26%;">Corporate Address & Location</th>
+            <th class="text-center" style="width: 8%;">Status</th>
             <th class="pe-4 text-end" style="width: 8%;">Actions</th>
           </tr>
         </thead>
@@ -611,25 +610,13 @@
               <td>
                 <div class="mb-1">
                   @if($isGujarat)
-                    <span class="hub-badge hub-morbi"><i class="bi bi-geo-alt-fill"></i>Gujarat Hub (GJ)</span>
+                    <span class="hub-badge hub-morbi"><i class="bi bi-geo-alt-fill"></i>Gujarat (GJ)</span>
                   @else
-                    <span class="hub-badge hub-jodhpur"><i class="bi bi-building"></i>Jodhpur Hub (RJ)</span>
+                    <span class="hub-badge hub-jodhpur"><i class="bi bi-building"></i>Jodhpur (RJ)</span>
                   @endif
                 </div>
                 <div class="consignee-address-line" title="{{ $c->registered_address }}">
                   <i class="bi bi-geo-alt me-1 text-muted"></i>{{ $c->registered_address }}
-                </div>
-              </td>
-
-              <!-- Bank & AD Code -->
-              <td>
-                <div class="d-flex align-items-center gap-1.5 mb-0.5">
-                  <span class="text-muted" style="font-size: 0.72rem; font-weight: 500;">AD Code:</span>
-                  <span class="font-monospace fw-semibold text-dark" style="font-size: 0.82rem;">{{ $c->ad_code ?? 'Pending' }}</span>
-                </div>
-                <div class="consignee-bank-line text-truncate d-flex align-items-center gap-1" title="{{ $c->forex_bank ?? 'Authorized Dealer' }}">
-                  <i class="bi bi-bank text-muted" style="font-size: 0.72rem;"></i>
-                  <span>{{ $c->forex_bank ?? 'Authorized Dealer' }}</span>
                 </div>
               </td>
 

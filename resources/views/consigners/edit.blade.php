@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="content-area p-3 p-lg-4" id="consignerEditApp">
+<main class="content-area p-3 p-lg-4" id="consigneeEditApp">
 
   <!-- Breadcrumb & Header -->
-  <div class="consigner-page-header">
-    <nav aria-label="breadcrumb" class="consigner-breadcrumb mb-2">
+  <div class="consignee-page-header">
+    <nav aria-label="breadcrumb" class="consignee-breadcrumb mb-2">
       <ol class="breadcrumb mb-0 small">
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}"><i class="bi bi-house-door me-1"></i>Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('consigners.index') }}">Consignee Master</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('consignees.index') }}">Consignee Master</a></li>
         <li class="breadcrumb-item active" aria-current="page">Edit Consignee</li>
       </ol>
     </nav>
@@ -16,25 +16,25 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div>
         <div class="d-flex align-items-center gap-2 mb-1">
-          <h2 class="fw-bold text-dark mb-0" style="font-size: 1.6rem; letter-spacing: -0.02em;">Edit Consignee Particulars <span class="d-none">Edit Consigner Particulars</span></h2>
+          <h2 class="fw-bold text-dark mb-0" style="font-size: 1.6rem; letter-spacing: -0.02em;">Edit Consigner Particulars</h2>
           <span class="badge bg-light text-secondary border font-monospace px-2.5 py-1" style="font-size: 0.78rem;">
-            {{ $consigner->consigner_code ?? ('EXP-' . $consigner->id) }}
+            {{ $consignee->consigner_code ?? ('EXP-' . $consignee->id) }}
           </span>
           <span class="status-pill-active" style="font-size: 0.72rem;">
-            <span class="status-live-dot"></span> {{ $consigner->status }}
+            <span class="status-live-dot"></span> {{ $consignee->status }}
           </span>
         </div>
         <p class="text-muted small mb-0">
-          Modifying official export records for <strong>{{ $consigner->name }}</strong>. Updates reflect immediately across the PDF visual editor and shipping bills.
+          Modifying official export records for <strong>{{ $consignee->name }}</strong>. Updates reflect immediately across the PDF visual editor and shipping bills.
         </p>
       </div>
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <a href="{{ route('invoices.create', ['consigner_id' => $consigner->id]) }}" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm" style="font-size: 0.88rem; font-weight: 600;">
+        <a href="{{ route('invoices.create', ['consigner_id' => $consignee->id]) }}" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 shadow-sm" style="font-size: 0.88rem; font-weight: 600;">
           <i class="bi bi-receipt-cutoff"></i>
           <span>Create Commercial Invoice</span>
         </a>
-        <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="font-size: 0.88rem; font-weight: 500;">
+        <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="font-size: 0.88rem; font-weight: 500;">
           <i class="bi bi-arrow-left"></i>
           <span>Back to List</span>
         </a>
@@ -64,7 +64,7 @@
   @endif
 
   <!-- Form with 2-Column Responsive SaaS Layout -->
-  <form action="{{ route('consigners.update', $consigner->id) }}" method="POST" id="consignerEditForm">
+  <form action="{{ route('consignees.update', $consignee->id) }}" method="POST" id="consignerEditForm">
     @csrf
     @method('PUT')
 
@@ -74,8 +74,8 @@
       <div class="col-lg-8">
         
         <!-- Section 1: Firm Legal Particulars -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
+        <div class="consignee-form-card">
+          <div class="consignee-form-header">
             <div class="form-header-icon primary">
               <i class="bi bi-buildings"></i>
             </div>
@@ -91,7 +91,7 @@
                   <span>Company / Firm Legal Name <span class="req-star">*</span></span>
                   <span class="text-muted fw-normal small">Full Corporate Name</span>
                 </label>
-                <input type="text" class="form-control form-control-custom @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $consigner->name) }}" required placeholder="e.g. Reliance Granito Private Limited" oninput="updateLivePreview()">
+                <input type="text" class="form-control form-control-custom @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $consignee->name) }}" required placeholder="e.g. Reliance Granito Private Limited" oninput="updateLivePreview()">
                 @error('name')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -102,7 +102,8 @@
                   <span>Entity Classification</span>
                 </label>
                 <select class="form-select form-select-custom @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type" onchange="updateLivePreview()">
-                  @php $currentType = old('entity_type', $consigner->entity_type); @endphp
+                  @php $currentType = old('entity_type', $consignee->entity_type); @endphp
+                  <option value="Exporter" {{ $currentType == 'Exporter' ? 'selected' : '' }}>Exporter</option>
                   <option value="Manufacturer Exporter" {{ $currentType == 'Manufacturer Exporter' ? 'selected' : '' }}>Manufacturer Exporter</option>
                   <option value="Merchant Exporter" {{ $currentType == 'Merchant Exporter' ? 'selected' : '' }}>Merchant Exporter</option>
                   <option value="Manufacturing Facility / Plant" {{ $currentType == 'Manufacturing Facility / Plant' ? 'selected' : '' }}>Manufacturing Facility / Plant</option>
@@ -116,23 +117,33 @@
           </div>
         </div>
 
-        <!-- Hidden preserve fields for Customs / Status -->
-        <input type="hidden" name="iec" id="iec" value="{{ old('iec', $consigner->iec) }}">
-        <input type="hidden" name="iec_branch" id="iec_branch" value="{{ old('iec_branch', $consigner->iec_branch ?? '0') }}">
-        <input type="hidden" name="gstin" id="gstin" value="{{ old('gstin', $consigner->gstin ?? $consigner->tax_code) }}">
-        <input type="hidden" name="pan" id="pan" value="{{ old('pan', $consigner->pan) }}">
-        <input type="hidden" name="ad_code" id="ad_code" value="{{ old('ad_code', $consigner->ad_code) }}">
-        <input type="hidden" name="status" id="status" value="{{ old('status', $consigner->status ?? 'Active') }}">
+        <!-- Hidden preserve fields for Customs, Factory / Region, Bank & Contacts -->
+        <input type="hidden" name="iec" id="iec" value="{{ old('iec', $consignee->iec) }}">
+        <input type="hidden" name="iec_branch" id="iec_branch" value="{{ old('iec_branch', $consignee->iec_branch ?? '0') }}">
+        <input type="hidden" name="gstin" id="gstin" value="{{ old('gstin', $consignee->gstin ?? $consignee->tax_code) }}">
+        <input type="hidden" name="pan" id="pan" value="{{ old('pan', $consignee->pan) }}">
+        <input type="hidden" name="ad_code" id="ad_code" value="{{ old('ad_code', $consignee->ad_code) }}">
+        <input type="hidden" name="status" id="status" value="{{ old('status', $consignee->status ?? 'Active') }}">
+        <input type="hidden" name="factory_address" id="factory_address" value="{{ old('factory_address', $consignee->factory_address) }}">
+        <input type="hidden" name="region" id="region" value="{{ old('region', $consignee->region ?? 'Gujarat') }}">
+        <input type="hidden" name="bank_name" id="bank_name" value="{{ old('bank_name', $consignee->bank_name ?? 'ICICI BANK LIMITED') }}">
+        <input type="hidden" name="bank_branch" id="bank_branch" value="{{ old('bank_branch', $consignee->bank_branch ?? 'JODHPUR BRANCH') }}">
+        <input type="hidden" name="bank_account_no" id="bank_account_no" value="{{ old('bank_account_no', $consignee->bank_account_no ?: '777705052052') }}">
+        <input type="hidden" name="bank_swift" id="bank_swift" value="{{ old('bank_swift', $consignee->bank_swift ?? ($consignee->bank_ifsc ?? 'ICIC0006827')) }}">
+        <input type="hidden" name="bank_address" id="bank_address" value="{{ old('bank_address', $consignee->bank_address ?? '14/67, Chopasni Housing Board, JODHPUR - 342003, RAJASTHAN (INDIA)') }}">
+        <input type="hidden" name="contact_person" id="contact_person" value="{{ old('contact_person', $consignee->contact_person) }}">
+        <input type="hidden" name="contact_phone" id="contact_phone" value="{{ old('contact_phone', $consignee->contact_phone) }}">
+        <input type="hidden" name="contact_email" id="contact_email" value="{{ old('contact_email', $consignee->contact_email) }}">
 
-        <!-- Section 2: Manufacturing Works & Physical Premises -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
+        <!-- Section 2: Registered Corporate Office Address & Contact Particulars -->
+        <div class="consignee-form-card">
+          <div class="consignee-form-header">
             <div class="form-header-icon amber">
               <i class="bi bi-geo-alt"></i>
             </div>
             <div>
-              <div class="form-header-title">Manufacturing Works & Physical Premises</div>
-              <div class="form-header-desc">Registered premises, manufacturing cluster, and official tax & contact particulars</div>
+              <div class="form-header-title">Corporate Office Address &amp; Contact Particulars</div>
+              <div class="form-header-desc">Registered premises and official tax &amp; communication particulars</div>
             </div>
           </div>
           <div class="p-3 p-lg-4">
@@ -142,33 +153,8 @@
                   <span>Registered Corporate Office Address <span class="req-star">*</span></span>
                   <span class="text-muted fw-normal small">Legal Entity Head Office</span>
                 </label>
-                <textarea class="form-control form-control-custom @error('registered_address') is-invalid @enderror" id="registered_address" name="registered_address" rows="2" required placeholder="Plot / Survey No, Industrial Area, City, District, State, PIN Code" oninput="updateLivePreview()">{{ old('registered_address', $consigner->registered_address) }}</textarea>
+                <textarea class="form-control form-control-custom @error('registered_address') is-invalid @enderror" id="registered_address" name="registered_address" rows="2" required placeholder="Plot / Survey No, Industrial Area, City, District, State, PIN Code" oninput="updateLivePreview()">{{ old('registered_address', $consignee->registered_address) }}</textarea>
                 @error('registered_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-7">
-                <label for="factory_address" class="form-label-custom">
-                  <span>Factory / Manufacturing Works Address</span>
-                  <span class="text-muted fw-normal small">Plant Site</span>
-                </label>
-                <textarea class="form-control form-control-custom @error('factory_address') is-invalid @enderror" id="factory_address" name="factory_address" rows="2" placeholder="Premises Highway / GIDC, Gujarat - 363642">{{ old('factory_address', $consigner->factory_address) }}</textarea>
-                @error('factory_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-5">
-                <label for="region" class="form-label-custom">
-                  <span>Primary Manufacturing Region</span>
-                </label>
-                @php $currentRegion = old('region', $consigner->region ?? 'Gujarat'); @endphp
-                <select class="form-select form-select-custom @error('region') is-invalid @enderror" id="region" name="region" onchange="updateLivePreview()">
-                  <option value="Gujarat" {{ in_array($currentRegion, ['Gujarat', 'Morbi']) ? 'selected' : '' }}>Gujarat Ceramic Cluster</option>
-                  <option value="Jodhpur" {{ $currentRegion == 'Jodhpur' ? 'selected' : '' }}>Jodhpur Granite Hub (Rajasthan)</option>
-                </select>
-                @error('region')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
               </div>
@@ -178,7 +164,7 @@
                   <span>Tax Code / GSTIN</span>
                   <span class="text-muted fw-normal small">Tax Identifier</span>
                 </label>
-                <input type="text" class="form-control form-control-custom text-uppercase font-monospace @error('tax_code') is-invalid @enderror" id="tax_code" name="tax_code" value="{{ old('tax_code', $consigner->tax_code ?? $consigner->gstin) }}" placeholder="e.g. 08ABEFR3842G1Z5" oninput="updateLivePreview()">
+                <input type="text" class="form-control form-control-custom text-uppercase font-monospace @error('tax_code') is-invalid @enderror" id="tax_code" name="tax_code" value="{{ old('tax_code', $consignee->tax_code ?? $consignee->gstin) }}" placeholder="e.g. 08ABEFR3842G1Z5" oninput="updateLivePreview()">
                 @error('tax_code')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -189,7 +175,7 @@
                   <span>Telephone Number</span>
                   <span class="text-muted fw-normal small">Direct Phone</span>
                 </label>
-                <input type="text" class="form-control form-control-custom font-monospace @error('phone') is-invalid @enderror" id="phone" name="phone" value="{{ old('phone', $consigner->phone ?? $consigner->contact_phone) }}" placeholder="e.g. +91 9785065066" oninput="updateLivePreview()">
+                <input type="text" class="form-control form-control-custom font-monospace @error('phone') is-invalid @enderror" id="phone" name="phone" value="{{ old('phone', $consignee->phone ?? $consignee->contact_phone) }}" placeholder="e.g. +91 9785065066" oninput="updateLivePreview()">
                 @error('phone')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -200,7 +186,7 @@
                   <span>Email Address</span>
                   <span class="text-muted fw-normal small">Official Email</span>
                 </label>
-                <input type="email" class="form-control form-control-custom @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', $consigner->email ?? $consigner->contact_email) }}" placeholder="e.g. contact@domain.com" oninput="updateLivePreview()">
+                <input type="email" class="form-control form-control-custom @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', $consignee->email ?? $consignee->contact_email) }}" placeholder="e.g. contact@domain.com" oninput="updateLivePreview()">
                 @error('email')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -209,119 +195,9 @@
           </div>
         </div>
 
-        <!-- Section 3: Authorized Dealer Forex Bank Details -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
-            <div class="form-header-icon emerald">
-              <i class="bi bi-bank"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Dealer Forex Bank Details</div>
-              <div class="form-header-desc">Customs AD Bank where foreign inward export remittances and BRC are processed</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label for="bank_name" class="form-label-custom">
-                  <span>Bank Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" value="{{ old('bank_name', $consigner->bank_name ?? 'ICICI BANK LIMITED') }}" placeholder="e.g. ICICI BANK LIMITED" oninput="updateLivePreview()">
-                @error('bank_name')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_branch" class="form-label-custom">
-                  <span>Branch Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_branch') is-invalid @enderror" id="bank_branch" name="bank_branch" value="{{ old('bank_branch', $consigner->bank_branch ?? 'JODHPUR BRANCH') }}" placeholder="e.g. JODHPUR BRANCH" oninput="updateLivePreview()">
-                @error('bank_branch')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_account_no" class="form-label-custom">
-                  <span>Account Number <span class="req-star">*</span></span>
-                  <span class="text-primary fw-bold small">Correct: 777705052052</span>
-                </label>
-                <input type="text" class="form-control form-control-custom font-monospace fw-bold @error('bank_account_no') is-invalid @enderror" id="bank_account_no" name="bank_account_no" value="{{ old('bank_account_no', $consigner->bank_account_no ?: '777705052052') }}" required placeholder="777705052052" oninput="updateLivePreview()">
-                @error('bank_account_no')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_swift" class="form-label-custom">
-                  <span>IFSC / SWIFT Code</span>
-                </label>
-                <input type="text" class="form-control form-control-custom font-monospace @error('bank_swift') is-invalid @enderror" id="bank_swift" name="bank_swift" value="{{ old('bank_swift', $consigner->bank_swift ?? ($consigner->bank_ifsc ?? 'ICICINBBCTS')) }}" placeholder="e.g. ICICINBBCTS" oninput="updateLivePreview()">
-                @error('bank_swift')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-12">
-                <label for="bank_address" class="form-label-custom">
-                  <span>Bank Address</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_address') is-invalid @enderror" id="bank_address" name="bank_address" value="{{ old('bank_address', $consigner->bank_address ?? '14/67, Chopasni Housing Board, JODHPUR - 342003, RAJASTHAN (INDIA)') }}" placeholder="Full Branch Address" oninput="updateLivePreview()">
-                @error('bank_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 5: Authorized Key Contact -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
-            <div class="form-header-icon primary">
-              <i class="bi bi-person-badge"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Liaison & Key Contact</div>
-              <div class="form-header-desc">Key official responsible for export documentation signing and compliance</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label for="contact_person" class="form-label-custom">
-                  <span>Key Contact Person</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_person') is-invalid @enderror" id="contact_person" name="contact_person" value="{{ old('contact_person', $consigner->contact_person) }}" placeholder="e.g. Rajesh B. Patel">
-                @error('contact_person')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_phone" class="form-label-custom">
-                  <span>Direct Mobile / Phone</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_phone') is-invalid @enderror" id="contact_phone" name="contact_phone" value="{{ old('contact_phone', $consigner->contact_phone) }}" placeholder="e.g. +91 98252 14690">
-                @error('contact_phone')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_email" class="form-label-custom">
-                  <span>Official Email Address</span>
-                </label>
-                <input type="email" class="form-control form-control-custom @error('contact_email') is-invalid @enderror" id="contact_email" name="contact_email" value="{{ old('contact_email', $consigner->contact_email) }}" placeholder="e.g. export@reliancegranito.com">
-                @error('contact_email')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-        </div>
-
         <!-- Section 6: Create Commercial Invoice Table (Variables Passed) -->
-        <div class="consigner-form-card mb-4" id="commercialInvoiceSection">
-          <div class="consigner-form-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="consignee-form-card mb-4" id="commercialInvoiceSection">
+          <div class="consignee-form-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
               <div class="form-header-icon indigo">
                 <i class="bi bi-receipt-cutoff"></i>
@@ -335,7 +211,7 @@
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-              <a href="{{ route('invoices.create', ['consigner_id' => $consigner->id]) }}" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 shadow-sm fw-semibold">
+              <a href="{{ route('invoices.create', ['consigner_id' => $consignee->id]) }}" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 px-3 py-1.5 shadow-sm fw-semibold">
                 <i class="bi bi-box-arrow-up-right"></i>
                 <span>Open Full Invoice Generator</span>
               </a>
@@ -371,8 +247,8 @@
         <div class="form-sticky-panel">
 
           <!-- Live Passport Preview Card -->
-          <div class="consigner-live-preview-box">
-            <div class="consigner-live-preview-header">
+          <div class="consignee-live-preview-box">
+            <div class="consignee-live-preview-header">
               <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                 <i class="bi bi-eye text-primary me-1"></i> Live Profile Card Preview
               </div>
@@ -382,15 +258,15 @@
               <div class="d-flex align-items-center justify-content-between mb-3">
                 <div class="d-flex align-items-center gap-2.5">
                   <div class="company-avatar-box morbi" id="previewAvatar" style="width: 40px; height: 40px; font-size: 0.9rem;">
-                    {{ strtoupper(substr($consigner->name, 0, 2)) }}
+                    {{ strtoupper(substr($consignee->name, 0, 2)) }}
                   </div>
                   <div>
-                    <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">{{ $consigner->consigner_code ?? ('EXP-' . $consigner->id) }}</span>
-                    <div class="small text-muted" id="previewRegionTag" style="font-size: 0.72rem;">{{ ($consigner->region ?? 'Gujarat') === 'Morbi' ? 'Gujarat' : ($consigner->region ?? 'Gujarat') }} Works</div>
+                    <span class="badge bg-light text-secondary border font-monospace" style="font-size: 0.68rem;">{{ $consignee->consigner_code ?? ('EXP-' . $consignee->id) }}</span>
+                    <div class="small text-muted" id="previewRegionTag" style="font-size: 0.72rem;">{{ ($consignee->region ?? 'Gujarat') === 'Morbi' ? 'Gujarat' : ($consignee->region ?? 'Gujarat') }} Works</div>
                   </div>
                 </div>
                 <div id="previewStatusBadge">
-                  @if($consigner->status === 'Active')
+                  @if($consignee->status === 'Active')
                     <span class="status-pill-active"><span class="status-live-dot"></span>Active</span>
                   @else
                     <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">Inactive</span>
@@ -399,50 +275,46 @@
               </div>
 
               <h5 class="fw-bold text-dark mb-1 fs-6 d-flex align-items-center gap-1">
-                <span id="previewName">{{ $consigner->name }}</span>
+                <span id="previewName">{{ $consignee->name }}</span>
                 <i class="bi bi-patch-check-fill text-primary" style="font-size: 0.8rem;"></i>
               </h5>
               <span class="badge bg-primary-subtle text-primary border border-primary-subtle align-self-start mb-3" id="previewEntityType" style="font-size: 0.7rem;">
-                {{ $consigner->entity_type }}
+                {{ $consignee->entity_type }}
               </span>
 
               <div class="p-2.5 bg-light rounded-3 small mb-3 border">
                 <div class="d-flex justify-content-between mb-1 pb-1 border-bottom">
                   <span class="text-muted fw-semibold" style="font-size: 0.76rem;">IEC Code:</span>
-                  <span class="font-monospace fw-bold text-dark" id="previewIec" style="font-size: 0.78rem;">{{ $consigner->iec }}</span>
+                  <span class="font-monospace fw-bold text-dark" id="previewIec" style="font-size: 0.78rem;">{{ $consignee->iec }}</span>
                 </div>
                 <div class="d-flex justify-content-between mb-1 pb-1 border-bottom">
                   <span class="text-muted fw-semibold" style="font-size: 0.76rem;">GSTIN:</span>
-                  <span class="font-monospace text-primary fw-bold" id="previewGstin" style="font-size: 0.78rem;">{{ $consigner->gstin }}</span>
+                  <span class="font-monospace text-primary fw-bold" id="previewGstin" style="font-size: 0.78rem;">{{ $consignee->gstin }}</span>
                 </div>
                 <div class="d-flex justify-content-between">
                   <span class="text-muted fw-semibold" style="font-size: 0.76rem;">AD Code:</span>
-                  <span class="font-monospace fw-bold text-dark" id="previewAdCode" style="font-size: 0.78rem;">{{ $consigner->ad_code ?? 'N/A' }}</span>
+                  <span class="font-monospace fw-bold text-dark" id="previewAdCode" style="font-size: 0.78rem;">{{ $consignee->ad_code ?? 'N/A' }}</span>
                 </div>
               </div>
 
               <div class="text-muted small" style="font-size: 0.76rem;">
                 <div class="mb-1 text-truncate" id="previewAddress">
-                  <i class="bi bi-geo-alt text-primary me-1"></i>{{ $consigner->registered_address }}
-                </div>
-                <div class="text-truncate" id="previewBank">
-                  <i class="bi bi-bank text-secondary me-1"></i>{{ $consigner->forex_bank ?? 'Standard Export Bank' }}
+                  <i class="bi bi-geo-alt text-primary me-1"></i>{{ $consignee->registered_address }}
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Sticky Submission Action Card -->
-          <div class="consigner-form-card mb-3">
+          <div class="consignee-form-card mb-3">
             <div class="p-3">
               <button type="submit" class="btn btn-primary w-100 fw-semibold py-2.5 mb-2 d-flex align-items-center justify-content-center gap-2 shadow-sm rounded-3">
                 <i class="bi bi-check-lg fs-5"></i>
-                <span>Update Consignee in MySQL</span>
-                <span class="d-none">Update Consigner in MySQL</span>
+                <span>Update Consigner in MySQL</span>
               </button>
               
               <div class="d-flex gap-2">
-                <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary w-50 py-2 rounded-3 text-center" style="font-size: 0.85rem;">
+                <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary w-50 py-2 rounded-3 text-center" style="font-size: 0.85rem;">
                   <i class="bi bi-x-lg me-1"></i> Cancel
                 </a>
                 <button type="button" class="btn btn-outline-danger w-50 py-2 rounded-3 text-center" style="font-size: 0.85rem;" onclick="openDeleteModal()">
@@ -481,10 +353,10 @@
           <i class="bi bi-exclamation-triangle fs-2"></i>
         </div>
         <h6 class="fw-bold mb-1 text-dark fs-6">Delete Consigner?</h6>
-        <p class="text-muted small mb-3">Are you sure you want to permanently delete <strong>{{ $consigner->name }}</strong> from the database?</p>
+        <p class="text-muted small mb-3">Are you sure you want to permanently delete <strong>{{ $consignee->name }}</strong> from the database?</p>
         <div class="d-flex justify-content-center gap-2">
           <button type="button" class="btn btn-light border btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
-          <form action="{{ route('consigners.destroy', $consigner->id) }}" method="POST">
+          <form action="{{ route('consigners.destroy', $consignee->id) }}" method="POST">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-danger btn-sm px-3 fw-semibold shadow-sm">
@@ -527,7 +399,9 @@
     document.getElementById('previewGstin').textContent = gstin;
     document.getElementById('previewAdCode').textContent = adCode;
     document.getElementById('previewAddress').innerHTML = `<i class="bi bi-geo-alt text-primary me-1"></i>${address}`;
-    document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    if (document.getElementById('previewBank')) {
+      document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    }
 
     // Also sync variables into the Commercial Invoice table if present
     const tableConsigneeName = document.getElementById('consigneeNameDisplay');

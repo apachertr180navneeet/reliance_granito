@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-<main class="content-area p-3 p-lg-4" id="consignerCreateApp">
+<main class="content-area p-3 p-lg-4" id="consigneeCreateApp">
 
   <!-- Breadcrumb & Header -->
-  <div class="consigner-page-header">
-    <nav aria-label="breadcrumb" class="consigner-breadcrumb mb-2">
+  <div class="consignee-page-header">
+    <nav aria-label="breadcrumb" class="consignee-breadcrumb mb-2">
       <ol class="breadcrumb mb-0 small">
         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}"><i class="bi bi-house-door me-1"></i>Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="{{ route('consigners.index') }}">Consignee Master</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('consignees.index') }}">Consignee Master</a></li>
         <li class="breadcrumb-item active" aria-current="page">Add New Consignee</li>
       </ol>
     </nav>
@@ -16,18 +16,18 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div>
         <div class="d-flex align-items-center gap-2 mb-1">
-          <h2 class="fw-bold text-dark mb-0" style="font-size: 1.6rem; letter-spacing: -0.02em;">Add New Consignee Entity <span class="d-none">Add New Consigner Entity</span></h2>
+          <h2 class="fw-bold text-dark mb-0" style="font-size: 1.6rem; letter-spacing: -0.02em;">Add New Consigner Entity</h2>
           <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2.5 py-1" style="font-size: 0.76rem;">
-            New Consignee Entity
+            New Exporter Entity
           </span>
         </div>
         <p class="text-muted small mb-0">
-          Register a new corporate export consignee, statutory credentials, manufacturing works, and authorized bank details.
+          Register a new corporate export firm, ICEGATE statutory credentials, Gujarat/Jodhpur factory works, and Authorized Dealer Forex bank codes.
         </p>
       </div>
 
       <div>
-        <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="font-size: 0.88rem; font-weight: 500;">
+        <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3" style="font-size: 0.88rem; font-weight: 500;">
           <i class="bi bi-arrow-left"></i>
           <span>Back to Consignees List</span>
         </a>
@@ -53,7 +53,7 @@
   @endif
 
   <!-- Form with 2-Column Responsive SaaS Layout -->
-  <form action="{{ route('consigners.store') }}" method="POST" id="consignerForm">
+  <form action="{{ route('consignees.store') }}" method="POST" id="consigneeForm">
     @csrf
 
     <div class="row g-4">
@@ -62,8 +62,8 @@
       <div class="col-lg-8">
         
         <!-- Section 1: Firm Legal Particulars -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
+        <div class="consignee-form-card">
+          <div class="consignee-form-header">
             <div class="form-header-icon primary">
               <i class="bi bi-buildings"></i>
             </div>
@@ -89,7 +89,8 @@
                   <span>Entity Classification</span>
                 </label>
                 <select class="form-select form-select-custom @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type" onchange="updateLivePreview()">
-                  <option value="Manufacturer Exporter" {{ old('entity_type') == 'Manufacturer Exporter' ? 'selected' : '' }}>Manufacturer Exporter</option>
+                  <option value="Exporter" {{ old('entity_type') == 'Exporter' ? 'selected' : '' }}>Exporter</option>
+                  <option value="Manufacturer Exporter" {{ old('entity_type', 'Manufacturer Exporter') == 'Manufacturer Exporter' ? 'selected' : '' }}>Manufacturer Exporter</option>
                   <option value="Merchant Exporter" {{ old('entity_type') == 'Merchant Exporter' ? 'selected' : '' }}>Merchant Exporter</option>
                   <option value="Manufacturing Facility / Plant" {{ old('entity_type') == 'Manufacturing Facility / Plant' ? 'selected' : '' }}>Manufacturing Facility / Plant</option>
                   <option value="Sister Firm / Associate" {{ old('entity_type') == 'Sister Firm / Associate' ? 'selected' : '' }}>Sister Firm / Associate</option>
@@ -102,23 +103,33 @@
           </div>
         </div>
 
-        <!-- Hidden preserve fields for Customs / Status -->
+        <!-- Hidden preserve fields for Customs, Factory / Region, Bank & Contacts -->
         <input type="hidden" name="iec" id="iec" value="{{ old('iec', 'ABEFR3842G') }}">
         <input type="hidden" name="iec_branch" id="iec_branch" value="{{ old('iec_branch', '0') }}">
         <input type="hidden" name="gstin" id="gstin" value="{{ old('gstin') }}">
         <input type="hidden" name="pan" id="pan" value="{{ old('pan') }}">
         <input type="hidden" name="ad_code" id="ad_code" value="{{ old('ad_code') }}">
         <input type="hidden" name="status" id="status" value="{{ old('status', 'Active') }}">
+        <input type="hidden" name="factory_address" id="factory_address" value="{{ old('factory_address', '') }}">
+        <input type="hidden" name="region" id="region" value="{{ old('region', 'Gujarat') }}">
+        <input type="hidden" name="bank_name" id="bank_name" value="{{ old('bank_name', 'ICICI BANK LIMITED') }}">
+        <input type="hidden" name="bank_branch" id="bank_branch" value="{{ old('bank_branch', 'JODHPUR BRANCH') }}">
+        <input type="hidden" name="bank_account_no" id="bank_account_no" value="{{ old('bank_account_no', '777705052052') }}">
+        <input type="hidden" name="bank_swift" id="bank_swift" value="{{ old('bank_swift', 'ICIC0006827') }}">
+        <input type="hidden" name="bank_address" id="bank_address" value="{{ old('bank_address', 'Jodhpur Branch, Rajasthan, India') }}">
+        <input type="hidden" name="contact_person" id="contact_person" value="{{ old('contact_person', '') }}">
+        <input type="hidden" name="contact_phone" id="contact_phone" value="{{ old('contact_phone', '') }}">
+        <input type="hidden" name="contact_email" id="contact_email" value="{{ old('contact_email', '') }}">
 
-        <!-- Section 2: Manufacturing Works & Physical Premises -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
+        <!-- Section 2: Registered Corporate Office Address & Contact Particulars -->
+        <div class="consignee-form-card">
+          <div class="consignee-form-header">
             <div class="form-header-icon amber">
               <i class="bi bi-geo-alt"></i>
             </div>
             <div>
-              <div class="form-header-title">Manufacturing Works & Physical Premises</div>
-              <div class="form-header-desc">Registered premises, manufacturing cluster, and official tax & contact particulars</div>
+              <div class="form-header-title">Corporate Office Address &amp; Contact Particulars</div>
+              <div class="form-header-desc">Registered premises and official tax &amp; communication particulars</div>
             </div>
           </div>
           <div class="p-3 p-lg-4">
@@ -130,30 +141,6 @@
                 </label>
                 <textarea class="form-control form-control-custom @error('registered_address') is-invalid @enderror" id="registered_address" name="registered_address" rows="2" required placeholder="Plot / Survey No, Industrial Area, City, District, State, PIN Code" oninput="updateLivePreview()">{{ old('registered_address') }}</textarea>
                 @error('registered_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-7">
-                <label for="factory_address" class="form-label-custom">
-                  <span>Factory / Manufacturing Works Address</span>
-                  <span class="text-muted fw-normal small">Plant Site</span>
-                </label>
-                <textarea class="form-control form-control-custom @error('factory_address') is-invalid @enderror" id="factory_address" name="factory_address" rows="2" placeholder="Premises Highway / GIDC, Gujarat - 363642">{{ old('factory_address') }}</textarea>
-                @error('factory_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-5">
-                <label for="region" class="form-label-custom">
-                  <span>Primary Manufacturing Region</span>
-                </label>
-                <select class="form-select form-select-custom @error('region') is-invalid @enderror" id="region" name="region" onchange="updateLivePreview()">
-                  <option value="Gujarat" {{ old('region') == 'Gujarat' ? 'selected' : '' }}>Gujarat Ceramic Cluster</option>
-                  <option value="Jodhpur" {{ old('region') == 'Jodhpur' ? 'selected' : '' }}>Jodhpur Granite Hub (Rajasthan)</option>
-                </select>
-                @error('region')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
               </div>
@@ -194,117 +181,6 @@
           </div>
         </div>
 
-        <!-- Section 3: Authorized Dealer Forex Bank Details -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
-            <div class="form-header-icon emerald">
-              <i class="bi bi-bank"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Dealer Forex Bank Details</div>
-              <div class="form-header-desc">Customs AD Bank where foreign inward export remittances and BRC are processed</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label for="bank_name" class="form-label-custom">
-                  <span>Bank Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" value="{{ old('bank_name', 'ICICI BANK LIMITED') }}" placeholder="ICICI BANK LIMITED" oninput="updateLivePreview()">
-                @error('bank_name')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_branch" class="form-label-custom">
-                  <span>Branch Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_branch') is-invalid @enderror" id="bank_branch" name="bank_branch" value="{{ old('bank_branch', 'JODHPUR BRANCH') }}" placeholder="JODHPUR BRANCH" oninput="updateLivePreview()">
-                @error('bank_branch')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_account_no" class="form-label-custom">
-                  <span>Account Number</span>
-                  <span class="text-primary fw-semibold small">Must be 777705052052</span>
-                </label>
-                <input type="text" class="form-control form-control-custom font-monospace fw-bold @error('bank_account_no') is-invalid @enderror" id="bank_account_no" name="bank_account_no" value="{{ old('bank_account_no', '777705052052') }}" placeholder="777705052052" oninput="updateLivePreview()">
-                @error('bank_account_no')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_swift" class="form-label-custom">
-                  <span>IFSC / SWIFT Code</span>
-                </label>
-                <input type="text" class="form-control form-control-custom text-uppercase font-monospace @error('bank_swift') is-invalid @enderror" id="bank_swift" name="bank_swift" value="{{ old('bank_swift', 'ICIC0006827') }}" placeholder="ICIC0006827" oninput="updateLivePreview()">
-                @error('bank_swift')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-12">
-                <label for="bank_address" class="form-label-custom">
-                  <span>Bank Address</span>
-                </label>
-                <textarea class="form-control form-control-custom @error('bank_address') is-invalid @enderror" id="bank_address" name="bank_address" rows="2" placeholder="Jodhpur Branch, Rajasthan, India" oninput="updateLivePreview()">{{ old('bank_address', 'Jodhpur Branch, Rajasthan, India') }}</textarea>
-                @error('bank_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 5: Authorized Key Contact -->
-        <div class="consigner-form-card">
-          <div class="consigner-form-header">
-            <div class="form-header-icon primary">
-              <i class="bi bi-person-badge"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Liaison & Key Contact</div>
-              <div class="form-header-desc">Key official responsible for export documentation signing and compliance</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label for="contact_person" class="form-label-custom">
-                  <span>Key Contact Person</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_person') is-invalid @enderror" id="contact_person" name="contact_person" value="{{ old('contact_person') }}" placeholder="e.g. Rajesh B. Patel">
-                @error('contact_person')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_phone" class="form-label-custom">
-                  <span>Direct Mobile / Phone</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_phone') is-invalid @enderror" id="contact_phone" name="contact_phone" value="{{ old('contact_phone') }}" placeholder="e.g. +91 98252 14690">
-                @error('contact_phone')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_email" class="form-label-custom">
-                  <span>Official Email Address</span>
-                </label>
-                <input type="email" class="form-control form-control-custom @error('contact_email') is-invalid @enderror" id="contact_email" name="contact_email" value="{{ old('contact_email') }}" placeholder="e.g. export@reliancegranito.com">
-                @error('contact_email')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
 
       <!-- Right Column: Live Card Preview & Sticky Action Box -->
@@ -312,8 +188,8 @@
         <div class="form-sticky-panel">
 
           <!-- Live Passport Preview Card -->
-          <div class="consigner-live-preview-box">
-            <div class="consigner-live-preview-header">
+          <div class="consignee-live-preview-box">
+            <div class="consignee-live-preview-header">
               <div class="small fw-bold text-uppercase text-muted" style="font-size: 0.72rem; letter-spacing: 0.05em;">
                 <i class="bi bi-eye text-primary me-1"></i> Live Profile Card Preview
               </div>
@@ -362,22 +238,18 @@
                 <div class="mb-1 text-truncate" id="previewAddress">
                   <i class="bi bi-geo-alt text-primary me-1"></i>Office address preview
                 </div>
-                <div class="text-truncate" id="previewBank">
-                  <i class="bi bi-bank text-secondary me-1"></i>Bank details preview
-                </div>
               </div>
             </div>
           </div>
 
           <!-- Sticky Submission Action Card -->
-          <div class="consigner-form-card mb-3">
+          <div class="consignee-form-card mb-3">
             <div class="p-3">
               <button type="submit" class="btn btn-primary w-100 fw-semibold py-2.5 mb-2 d-flex align-items-center justify-content-center gap-2 shadow-sm rounded-3">
                 <i class="bi bi-check-lg fs-5"></i>
-                <span>Save Consignee to MySQL</span>
-                <span class="d-none">Save Consigner to MySQL</span>
+                <span>Save Consigner to MySQL</span>
               </button>
-              <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary w-100 py-2 rounded-3" style="font-size: 0.88rem;">
+              <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary w-100 py-2 rounded-3" style="font-size: 0.88rem;">
                 <i class="bi bi-x-lg me-1"></i> Cancel & Discard
               </a>
             </div>
@@ -431,7 +303,9 @@
     document.getElementById('previewGstin').textContent = gstin;
     document.getElementById('previewAdCode').textContent = adCode;
     document.getElementById('previewAddress').innerHTML = `<i class="bi bi-geo-alt text-primary me-1"></i>${address}`;
-    document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    if (document.getElementById('previewBank')) {
+      document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    }
 
     // Avatar & region styling
     const avatar = document.getElementById('previewAvatar');

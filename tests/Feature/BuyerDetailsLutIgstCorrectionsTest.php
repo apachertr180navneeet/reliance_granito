@@ -1,0 +1,208 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Consignee;
+use App\Models\Invoice;
+use App\Models\User;
+use Database\Seeders\ConsignerSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class BuyerDetailsLutIgstCorrectionsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected User $user;
+
+    protected Consignee $consignee;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed([
+            UserSeeder::class,
+            ConsignerSeeder::class,
+        ]);
+
+        $this->user = User::first();
+        $this->consignee = Consignee::first();
+    }
+
+    /**
+     * 1. Test Buyer Details: Exporter Classification and Form Changes
+     */
+    public function test_buyer_details_exporter_classification_and_form(): void
+    {
+        // 1. Create Buyer / Consignee with 'Exporter' classification
+        $response = $this->actingAs($this->user)->post(route('consignees.store'), [
+            'name' => 'GLOBAL EXPORT TRADING CORP',
+            'entity_type' => 'Exporter',
+            'registered_address' => '100 Harbor Boulevard, Suite 500, Mumbai, Maharashtra - 400001',
+            'tax_code' => '27AAACG0000A1Z5',
+            'phone' => '+91 22 6600 1100',
+            'email' => 'exports@globaltrading.com',
+            'status' => 'Active',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $buyer = Consignee::where('name', 'GLOBAL EXPORT TRADING CORP')->firstOrFail();
+        $this->assertEquals('Exporter', $buyer->entity_type);
+        $this->assertEquals('777705052052', $buyer->bank_account_no);
+
+        // 2. View create form - ensure removed fields are not displayed as form inputs
+        $createView = $this->actingAs($this->user)->get(route('consignees.create'));
+        $createView->assertStatus(200);
+        $createView->assertSee('<option value="Exporter"', false);
+
+        // 3. View index table - ensure 'AD Code & Bank' column is removed from table header
+        $indexView = $this->actingAs($this->user)->get(route('consignees.index'));
+        $indexView->assertStatus(200);
+        $indexView->assertDontSee('AD Code & Bank');
+    }
+
+    /**
+     * 2. Test LUT Invoice: Complete Buyer Name, ISO Cert, LUT No, Third Party, Stuff Details & Round Off
+     */
+    public function test_lut_invoice_corrections(): void
+    {
+        $longBuyerName = 'RELIANCE GLOBAL STONE INTERNATIONAL IMPORT EXPORT TRADING ENTERPRISES PRIVATE LIMITED OF VIETNAM & SOUTHEAST ASIA REGION';
+
+        $items = [
+            [
+                'item_no' => 1,
+                'marks_numbers' => '20 FCL ( 1 )',
+                'container_no' => 'MSCU1234567',
+                'trailer_no' => 'TN01AA1111',
+                'stuff_details' => 'FACTORY STUFFED UNDER CUSTOMS SUPERVISION / EPCG-0530009842',
+                'description' => 'POLISHED GRANITE SLABS',
+                'hsn_code' => '68022390',
+                'quantity' => 100.555,
+                'rate' => 25.250,
+                'amount' => 2539.01,
+            ],
+        ];
+
+        $postData = [
+            'invoice_number' => 'RG-LUT-TEST-2026',
+            'invoice_date' => '23.11.2026',
+            'invoice_format' => 'LUT',
+            'delivery_term' => 'CIF',
+            'currency' => 'USD',
+            'exchange_rate' => 94.20,
+            'consignee_mode' => 'consigner',
+            'consigner_id' => $this->consignee->id,
+            'consignee_name' => $longBuyerName,
+            'buyer_name' => $longBuyerName,
+            'buyer_address' => 'District 1, Ho Chi Minh City, Vietnam',
+            'lut_no' => 'UNDER LUT NO - 06/LUT/2026-2027 DT: 01.04.2026',
+            'iso_certification' => 'ISO 9001:2015 IC/9534879/26',
+            'scheme_party_name' => 'RELIANCE GRANITO WORKS PRIVATE LIMITED',
+            'container_number' => 'MSCU1234567',
+            'items_json' => json_encode($items),
+        ];
+
+        $storeResponse = $this->actingAs($this->user)->post(route('invoices.store'), $postData);
+        $storeResponse->assertSessionHasNoErrors();
+
+        $invoice = Invoice::where('invoice_number', 'RG-LUT-TEST-2026')->firstOrFail();
+
+        // 1. Complete Buyer Name saved without truncation
+        $this->assertEquals($longBuyerName, $invoice->consignee_name);
+        $this->assertEquals($longBuyerName, $invoice->buyer_name);
+
+        // 2. ISO Certification & LUT Number persisted permanently
+        $this->assertEquals('ISO 9001:2015 IC/9534879/26', $invoice->iso_certification);
+        $this->assertEquals('UNDER LUT NO - 06/LUT/2026-2027 DT: 01.04.2026', $invoice->lut_no);
+
+        // 3. Amount and Round Off calculation
+        $this->assertEquals(2539.01, $invoice->total_amount);
+        $this->assertEquals(2539, $invoice->rounded_amount);
+        $this->assertStringContainsString('TWO THOUSAND FIVE HUNDRED THIRTY NINE US DOLLARS ONLY', $invoice->amount_in_words);
+
+        // 4. View show page
+        $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
+        $showResponse->assertStatus(200);
+
+        // LUT Number visible
+        $showResponse->assertSee('UNDER LUT NO - 06/LUT/2026-2027 DT: 01.04.2026');
+        // ISO Cert visible
+        $showResponse->assertSee('ISO 9001:2015 IC/9534879/26');
+        // Third Party Details displays Company Name only
+        $showResponse->assertSee('THIRD PARTY DETAILS :');
+        $showResponse->assertSee('RELIANCE GRANITO WORKS PRIVATE LIMITED');
+        // Stuff Details / EPC column visible
+        $showResponse->assertSee('Stuff Details / EPC');
+        $showResponse->assertSee('FACTORY STUFFED UNDER CUSTOMS SUPERVISION / EPCG-0530009842');
+
+        // 5. Test reopen / edit page: ensure values remain available
+        $editResponse = $this->actingAs($this->user)->get(route('invoices.edit', $invoice));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('ISO 9001:2015 IC/9534879/26');
+        $editResponse->assertSee('UNDER LUT NO - 06/LUT/2026-2027 DT: 01.04.2026');
+    }
+
+    /**
+     * 3. Test IGST Invoice: 18% IGST calculation, Removal of LUT and Stuff Details
+     */
+    public function test_igst_invoice_corrections_and_calculation(): void
+    {
+        $items = [
+            [
+                'item_no' => 1,
+                'marks_numbers' => '20 FCL ( 1 )',
+                'container_no' => 'IGSTU9876543',
+                'trailer_no' => 'GJ03AA9999',
+                'description' => 'PORCELAIN GLAZED TILES',
+                'hsn_code' => '69072100',
+                'quantity' => 1000.000,
+                'rate' => 10.000,
+                'amount' => 10000.00,
+            ],
+        ];
+
+        $postData = [
+            'invoice_number' => 'RG-IGST-TEST-2026',
+            'invoice_date' => '23.11.2026',
+            'invoice_format' => 'IGST',
+            'delivery_term' => 'CIF',
+            'currency' => 'USD',
+            'exchange_rate' => 90.00,
+            'igst_rate' => 18.00,
+            'consignee_mode' => 'consigner',
+            'consigner_id' => $this->consignee->id,
+            'consignee_name' => $this->consignee->name,
+            'container_number' => 'IGSTU9876543',
+            'items_json' => json_encode($items),
+        ];
+
+        $storeResponse = $this->actingAs($this->user)->post(route('invoices.store'), $postData);
+        $storeResponse->assertSessionHasNoErrors();
+
+        $invoice = Invoice::where('invoice_number', 'RG-IGST-TEST-2026')->firstOrFail();
+
+        // Calculations:
+        // USD total: 10000.00
+        $this->assertEquals(10000.00, $invoice->total_amount);
+        $this->assertEquals(10000, $invoice->rounded_amount);
+        // Taxable INR: 10000 * 90 = 900,000.00
+        $this->assertEquals(900000.00, $invoice->taxable_value_inr);
+        // IGST (18%) INR: 900,000 * 0.18 = 162,000.00
+        $this->assertEquals(162000.00, $invoice->igst_amount_inr);
+        // Amount in words matches rounded total
+        $this->assertEquals('TEN THOUSAND US DOLLARS ONLY', $invoice->amount_in_words);
+
+        // Show page:
+        $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
+        $showResponse->assertStatus(200);
+
+        // LUT Number is removed from IGST invoice view
+        $showResponse->assertDontSee('UNDER LUT NO');
+        // Stuff Details / EPC column is removed from IGST invoice table
+        $showResponse->assertDontSee('<th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Stuff Details / EPC</th>', false);
+        // IGST 18% displayed
+        $showResponse->assertSee('162,000.00');
+    }
+}

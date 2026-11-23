@@ -5,7 +5,7 @@
 /* ==========================================================================
    CONSIGNERS MASTER - PREMIUM MODERN SAAS TABLE & TOOLBAR STYLES
    ========================================================================== */
-.consigners-card {
+.consignees-card {
   border-radius: 12px !important;
   border: 1px solid #E2E8F0 !important;
   background: #FFFFFF;
@@ -14,7 +14,7 @@
 }
 
 /* Toolbar */
-.consigners-toolbar-wrapper {
+.consignees-toolbar-wrapper {
   padding: 14px 20px;
   background: #FFFFFF;
   border-bottom: 1px solid #F1F5F9;
@@ -114,14 +114,14 @@
 }
 
 /* Modern Enterprise Table */
-#consignersTable {
+#consigneesTable {
   margin-bottom: 0 !important;
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
 }
 
-#consignersTable thead th {
+#consigneesTable thead th {
   background-color: #F8FAFC !important;
   color: #64748B !important;
   font-size: 0.71rem;
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 
-#consignersTable tbody td {
+#consigneesTable tbody td {
   padding: 13px 18px;
   border-bottom: 1px solid #F1F5F9 !important;
   border-top: none !important;
@@ -142,11 +142,11 @@
   vertical-align: middle;
 }
 
-#consignersTable tbody tr {
+#consigneesTable tbody tr {
   transition: background-color 0.12s ease-in-out;
 }
 
-#consignersTable tbody tr:hover td {
+#consigneesTable tbody tr:hover td {
   background-color: #F8FAFC !important;
 }
 
@@ -177,7 +177,7 @@
 }
 
 /* Title & Subline */
-.consigner-company-title {
+.consignee-company-title {
   font-size: 0.88rem;
   font-weight: 600;
   color: #0F172A;
@@ -185,11 +185,11 @@
   transition: color 0.15s ease;
 }
 
-.consigner-company-title:hover {
+.consignee-company-title:hover {
   color: #2563EB;
 }
 
-.consigner-code-pill {
+.consignee-code-pill {
   font-family: 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
   font-size: 0.67rem;
   font-weight: 600;
@@ -200,7 +200,7 @@
   border: 1px solid #E2E8F0;
 }
 
-.consigner-entity-type {
+.consignee-entity-type {
   font-size: 0.74rem;
   color: #64748B;
 }
@@ -271,7 +271,7 @@
   border: 1px solid #BAE6FD;
 }
 
-.consigner-address-line {
+.consignee-address-line {
   color: #64748B;
   font-size: 0.74rem;
   max-width: 250px;
@@ -281,7 +281,7 @@
   margin-top: 3px;
 }
 
-.consigner-bank-line {
+.consignee-bank-line {
   color: #64748B;
   font-size: 0.74rem;
   max-width: 190px;
@@ -434,7 +434,7 @@
 @endpush
 
 @section('content')
-<main class="content-area p-3 p-lg-4" id="consignersApp">
+<main class="content-area p-3 p-lg-4" id="consigneesApp">
   
   <!-- Breadcrumb & Sleek Header Bar -->
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
@@ -446,17 +446,16 @@
         </ol>
       </nav>
       <div class="d-flex align-items-center gap-2">
-        <h3 class="fw-bold text-dark mb-0 fs-5" style="letter-spacing: -0.01em;">Consignee Master</h3>
-        <span class="d-none">Consigners Master</span>
+        <h3 class="fw-bold text-dark mb-0 fs-5" style="letter-spacing: -0.01em;">Consigners Master</h3>
         <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2 py-0.5 rounded-pill" id="totalRegisteredBadge" style="font-size: 0.72rem;">
-          {{ $consigners->total() }} Registered
+          {{ $consignees->total() }} Registered
         </span>
       </div>
     </div>
 
     <!-- Header Actions -->
     <div class="d-flex align-items-center gap-2">
-      <a href="{{ route('consigners.create') }}" class="btn btn-primary btn-sm fw-semibold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-sm rounded-2">
+      <a href="{{ route('consignees.create') }}" class="btn btn-primary btn-sm fw-semibold px-3 py-1.5 d-inline-flex align-items-center gap-1.5 shadow-sm rounded-2">
         <i class="bi bi-plus-lg"></i>
         <span>Add Consignee</span>
       </a>
@@ -469,13 +468,13 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm border dropdown-menu-modern" style="min-width: 160px;">
           <li>
-            <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consigners.export', ['format' => 'csv']) }}">
+            <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consignees.export', ['format' => 'csv']) }}">
               <i class="bi bi-file-earmark-spreadsheet text-success"></i>
               <span>Export CSV</span>
             </a>
           </li>
           <li>
-            <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consigners.export', ['format' => 'json']) }}">
+            <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consignees.export', ['format' => 'json']) }}">
               <i class="bi bi-filetype-json text-primary"></i>
               <span>Export JSON</span>
             </a>
@@ -493,11 +492,11 @@
   </div>
 
   <!-- Main Unified Consigners Data Card -->
-  <div class="card consigners-card mb-4">
+  <div class="card consignees-card mb-4">
     
     <!-- Integrated Search & Filter Toolbar -->
-    <div class="consigners-toolbar-wrapper">
-      <form action="{{ route('consigners.index') }}" method="GET" id="consignersFilterForm" class="row g-2 align-items-center mb-0 w-100">
+    <div class="consignees-toolbar-wrapper">
+      <form action="{{ route('consignees.index') }}" method="GET" id="consignersFilterForm" class="row g-2 align-items-center mb-0 w-100">
         <input type="hidden" name="per_page" id="perPageInput" value="{{ $filters['per_page'] ?? 10 }}">
 
         <!-- Search Input with Integrated Icon -->
@@ -506,7 +505,7 @@
             <i class="bi bi-search search-icon"></i>
             <input type="text" class="search-input" name="search" id="searchConsignerInput" value="{{ request('search') }}" placeholder="Search company, IEC, GSTIN, city, AD code...">
             @if(request('search'))
-              <a href="{{ route('consigners.index', array_merge(request()->except('search', 'page'), ['page' => 1])) }}" class="search-clear-btn" title="Clear Search">
+              <a href="{{ route('consignees.index', array_merge(request()->except('search', 'page'), ['page' => 1])) }}" class="search-clear-btn" title="Clear Search">
                 <i class="bi bi-x-circle-fill"></i>
               </a>
             @endif
@@ -534,7 +533,7 @@
         <!-- Reset Button or Records Badge -->
         <div class="col-12 col-md-2 col-lg-2 text-md-end">
           @if(request('search') || (request('region') && request('region') !== 'ALL') || (request('status') && request('status') !== 'ALL'))
-            <a href="{{ route('consigners.index') }}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100" title="Reset all search filters" style="height: 38px; font-size: 0.82rem; font-weight: 500; border-radius: 8px;">
+            <a href="{{ route('consignees.index') }}" class="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center gap-1.5 w-100" title="Reset all search filters" style="height: 38px; font-size: 0.82rem; font-weight: 500; border-radius: 8px;">
               <i class="bi bi-arrow-counterclockwise"></i>
               <span>Reset</span>
             </a>
@@ -542,7 +541,7 @@
             <div class="d-none d-md-flex align-items-center justify-content-end text-muted pe-1" style="height: 38px;">
               <span class="records-badge-pill">
                 <span class="records-dot"></span>
-                <span><strong class="text-dark">{{ $consigners->total() }}</strong> records</span>
+                <span><strong class="text-dark">{{ $consignees->total() }}</strong> records</span>
               </span>
             </div>
           @endif
@@ -552,25 +551,24 @@
 
     <!-- Clean Enterprise Data Table -->
     <div class="table-responsive">
-      <table class="table align-middle mb-0" id="consignersTable">
+      <table class="table align-middle mb-0" id="consigneesTable">
         <thead>
           <tr>
-            <th class="ps-4" style="width: 30%;">Exporter / Legal Entity</th>
-            <th style="width: 18%;">Compliance (IEC & GSTIN)</th>
-            <th style="width: 24%;">Manufacturing Hub & Works</th>
-            <th style="width: 14%;">AD Code & Bank</th>
-            <th class="text-center" style="width: 6%;">Status</th>
+            <th class="ps-4" style="width: 36%;">Exporter / Legal Entity</th>
+            <th style="width: 22%;">Compliance (IEC & GSTIN)</th>
+            <th style="width: 26%;">Corporate Address & Location</th>
+            <th class="text-center" style="width: 8%;">Status</th>
             <th class="pe-4 text-end" style="width: 8%;">Actions</th>
           </tr>
         </thead>
-        <tbody id="consignersTableBody">
-          @forelse($consigners as $c)
+        <tbody id="consigneesTableBody">
+          @forelse($consignees as $c)
             @php
               $isGujarat = (in_array($c->region, ['Gujarat', 'Morbi']) || (str_contains(strtolower($c->factory_address ?? ''), 'morbi') || str_contains(strtolower($c->factory_address ?? ''), 'gujarat')));
               $words = preg_split('/\s+/', trim($c->name));
               $initials = count($words) === 1 ? strtoupper(substr($words[0], 0, 2)) : strtoupper(substr($words[0], 0, 1) . substr($words[1], 0, 1));
             @endphp
-            <tr id="consigner-row-{{ $c->id }}" class="consigner-data-row">
+            <tr id="consignee-row-{{ $c->id }}" class="consignee-data-row">
               <!-- Exporter Name & Details -->
               <td class="ps-4">
                 <div class="d-flex align-items-center gap-3">
@@ -579,13 +577,13 @@
                   </div>
                   <div class="overflow-hidden">
                     <div class="d-flex align-items-center gap-1">
-                      <a href="javascript:void(0)" onclick="viewConsignerDetails({{ $c->id }})" class="consigner-company-title text-truncate" title="{{ $c->name }}">{{ $c->name }}</a>
+                      <a href="javascript:void(0)" onclick="viewConsigneeDetails({{ $c->id }})" class="consignee-company-title text-truncate" title="{{ $c->name }}">{{ $c->name }}</a>
                       <i class="bi bi-patch-check-fill text-primary" style="font-size: 0.78rem;" title="ICEGATE Certified Exporter"></i>
                     </div>
                     <div class="d-flex align-items-center gap-1.5 mt-0.5">
-                      <span class="consigner-code-pill">{{ $c->consigner_code ?? ('EXP-' . str_pad($c->id, 3, '0', STR_PAD_LEFT)) }}</span>
+                      <span class="consignee-code-pill">{{ $c->consigner_code ?? ('EXP-' . str_pad($c->id, 3, '0', STR_PAD_LEFT)) }}</span>
                       <span class="text-muted opacity-50 small mx-0.5">&bull;</span>
-                      <span class="consigner-entity-type text-truncate">{{ $c->entity_type ?? 'Manufacturer Exporter' }}</span>
+                      <span class="consignee-entity-type text-truncate">{{ $c->entity_type ?? 'Manufacturer Exporter' }}</span>
                     </div>
                   </div>
                 </div>
@@ -612,25 +610,13 @@
               <td>
                 <div class="mb-1">
                   @if($isGujarat)
-                    <span class="hub-badge hub-morbi"><i class="bi bi-geo-alt-fill"></i>Gujarat Hub (GJ)</span>
+                    <span class="hub-badge hub-morbi"><i class="bi bi-geo-alt-fill"></i>Gujarat (GJ)</span>
                   @else
-                    <span class="hub-badge hub-jodhpur"><i class="bi bi-building"></i>Jodhpur Hub (RJ)</span>
+                    <span class="hub-badge hub-jodhpur"><i class="bi bi-building"></i>Jodhpur (RJ)</span>
                   @endif
                 </div>
-                <div class="consigner-address-line" title="{{ $c->registered_address }}">
+                <div class="consignee-address-line" title="{{ $c->registered_address }}">
                   <i class="bi bi-geo-alt me-1 text-muted"></i>{{ $c->registered_address }}
-                </div>
-              </td>
-
-              <!-- Bank & AD Code -->
-              <td>
-                <div class="d-flex align-items-center gap-1.5 mb-0.5">
-                  <span class="text-muted" style="font-size: 0.72rem; font-weight: 500;">AD Code:</span>
-                  <span class="font-monospace fw-semibold text-dark" style="font-size: 0.82rem;">{{ $c->ad_code ?? 'Pending' }}</span>
-                </div>
-                <div class="consigner-bank-line text-truncate d-flex align-items-center gap-1" title="{{ $c->forex_bank ?? 'Authorized Dealer' }}">
-                  <i class="bi bi-bank text-muted" style="font-size: 0.72rem;"></i>
-                  <span>{{ $c->forex_bank ?? 'Authorized Dealer' }}</span>
                 </div>
               </td>
 
@@ -639,7 +625,7 @@
                 <button type="button" 
                         class="btn-status-toggle" 
                         id="status-btn-{{ $c->id }}" 
-                        onclick="toggleConsignerStatus({{ $c->id }}, '{{ $c->status }}')" 
+                        onclick="toggleConsigneeStatus({{ $c->id }}, '{{ $c->status }}')" 
                         title="Click to toggle status (Active / Inactive)">
                   @if($c->status === 'Active')
                     <span class="status-pill status-pill-active" id="status-badge-{{ $c->id }}">
@@ -656,7 +642,7 @@
               <!-- Action Buttons -->
               <td class="pe-4 text-end">
                 <div class="table-actions-group justify-content-end">
-                  <a href="{{ route('consigners.edit', $c->id) }}" class="btn-table-action btn-action-primary" title="Edit Consigner">
+                  <a href="{{ route('consignees.edit', $c->id) }}" class="btn-table-action btn-action-primary" title="Edit Consignee">
                     <i class="bi bi-pencil"></i>
                     <span>Edit</span>
                   </a>
@@ -669,19 +655,19 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 dropdown-menu-modern" style="min-width: 175px;">
                       <li>
-                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="viewConsignerDetails({{ $c->id }})">
+                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="javascript:void(0)" onclick="viewConsigneeDetails({{ $c->id }})">
                           <i class="bi bi-eye text-primary"></i>
                           <span>View Profile</span>
                         </a>
                       </li>
                       <li>
-                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="javascript:void(0)" id="status-dropdown-btn-{{ $c->id }}" onclick="toggleConsignerStatus({{ $c->id }}, '{{ $c->status }}')">
+                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="javascript:void(0)" id="status-dropdown-btn-{{ $c->id }}" onclick="toggleConsigneeStatus({{ $c->id }}, '{{ $c->status }}')">
                           <i class="bi bi-arrow-repeat text-warning"></i>
                           <span>Toggle Status</span>
                         </a>
                       </li>
                       <li>
-                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consigners.edit', $c->id) }}">
+                        <a class="dropdown-item py-1.5 d-flex align-items-center gap-2" href="{{ route('consignees.edit', $c->id) }}">
                           <i class="bi bi-pencil-square text-dark"></i>
                           <span>Edit Particulars</span>
                         </a>
@@ -694,9 +680,9 @@
                       </li>
                       <li><hr class="dropdown-divider my-1"></li>
                       <li>
-                        <a class="dropdown-item py-1.5 text-danger d-flex align-items-center gap-2" href="javascript:void(0)" onclick="openDeleteConsignerModal({{ $c->id }})">
+                        <a class="dropdown-item py-1.5 text-danger d-flex align-items-center gap-2" href="javascript:void(0)" onclick="openDeleteConsigneeModal({{ $c->id }})">
                           <i class="bi bi-trash3 text-danger"></i>
-                          <span>Delete Consigner</span>
+                          <span>Delete Consignee</span>
                         </a>
                       </li>
                     </ul>
@@ -713,11 +699,11 @@
                 <h6 class="fw-bold text-dark mb-1">No Consigners Found</h6>
                 <p class="text-muted small mb-3">No master records match your search or filter criteria.</p>
                 <div class="d-flex justify-content-center gap-2">
-                  <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary btn-sm px-3 py-1.5" style="border-radius: 7px;">
+                  <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary btn-sm px-3 py-1.5" style="border-radius: 7px;">
                     Reset Filters
                   </a>
-                  <a href="{{ route('consigners.create') }}" class="btn btn-primary btn-sm px-3 py-1.5" style="border-radius: 7px;">
-                    Add Consigner
+                  <a href="{{ route('consignees.create') }}" class="btn btn-primary btn-sm px-3 py-1.5" style="border-radius: 7px;">
+                    Add Consignee
                   </a>
                 </div>
               </td>
@@ -728,25 +714,25 @@
     </div>
 
     <!-- Card Footer with Clean Server-Side Pagination -->
-    @if($consigners->total() > 0)
-    <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2" id="consignersTableFooter" style="border-top: 1px solid #F1F5F9 !important;">
+    @if($consignees->total() > 0)
+    <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2" id="consigneesTableFooter" style="border-top: 1px solid #F1F5F9 !important;">
       <div class="text-muted small" style="font-size: 0.82rem;">
-        Showing <span class="fw-semibold text-dark" id="paginationFirstItem">{{ $consigners->firstItem() ?? 0 }}</span> &ndash; <span class="fw-semibold text-dark" id="paginationLastItem">{{ $consigners->lastItem() ?? 0 }}</span> of <span class="fw-semibold text-dark" id="paginationTotalCount">{{ $consigners->total() }}</span> consigners
+        Showing <span class="fw-semibold text-dark" id="paginationFirstItem">{{ $consignees->firstItem() ?? 0 }}</span> &ndash; <span class="fw-semibold text-dark" id="paginationLastItem">{{ $consignees->lastItem() ?? 0 }}</span> of <span class="fw-semibold text-dark" id="paginationTotalCount">{{ $consignees->total() }}</span> consigners
       </div>
       
       <div class="d-flex align-items-center gap-3">
         <div class="d-flex align-items-center gap-1.5">
           <label for="perPageSelector" class="text-muted small mb-0" style="font-size: 0.78rem;">Rows:</label>
           <select id="perPageSelector" class="form-select form-select-sm py-1 px-2" style="width: 70px; font-size: 0.78rem; border-radius: 7px; border-color: #E2E8F0;" onchange="changePerPage(this.value)">
-            <option value="5" {{ $consigners->perPage() == 5 ? 'selected' : '' }}>5</option>
-            <option value="10" {{ $consigners->perPage() == 10 ? 'selected' : '' }}>10</option>
-            <option value="25" {{ $consigners->perPage() == 25 ? 'selected' : '' }}>25</option>
-            <option value="50" {{ $consigners->perPage() == 50 ? 'selected' : '' }}>50</option>
+            <option value="5" {{ $consignees->perPage() == 5 ? 'selected' : '' }}>5</option>
+            <option value="10" {{ $consignees->perPage() == 10 ? 'selected' : '' }}>10</option>
+            <option value="25" {{ $consignees->perPage() == 25 ? 'selected' : '' }}>25</option>
+            <option value="50" {{ $consignees->perPage() == 50 ? 'selected' : '' }}>50</option>
           </select>
         </div>
 
         <div>
-          {{ $consigners->appends(request()->query())->links('pagination::bootstrap-5') }}
+          {{ $consignees->appends(request()->query())->links('pagination::bootstrap-5') }}
         </div>
       </div>
     </div>
@@ -759,7 +745,7 @@
 <!-- =========================================================================
      MODAL: VIEW CONSIGNER FULL DETAILS
      ========================================================================= -->
-<div class="modal fade" id="consignerViewModal" tabindex="-1" aria-labelledby="consignerViewModalLabel" aria-hidden="true">
+<div class="modal fade" id="consigneeViewModal" tabindex="-1" aria-labelledby="consigneeViewModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
       
@@ -803,15 +789,15 @@
 <!-- =========================================================================
      MODAL: DELETE CONFIRMATION MODAL
      ========================================================================= -->
-<div class="modal fade" id="consignerDeleteModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="consigneeDeleteModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
       <div class="modal-body p-3 text-center">
         <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-2" style="width:48px; height:48px;">
           <i class="bi bi-exclamation-triangle fs-4"></i>
         </div>
-        <h6 class="fw-bold mb-1 text-dark fs-6">Delete Consigner?</h6>
-        <p class="text-muted small mb-3">Permanently delete <strong id="deleteConsignerName">this firm</strong>?</p>
+        <h6 class="fw-bold mb-1 text-dark fs-6">Delete Consignee?</h6>
+        <p class="text-muted small mb-3">Permanently delete <strong id="deleteConsigneeName">this firm</strong>?</p>
         <div class="d-flex justify-content-center gap-2">
           <button type="button" class="btn btn-light border btn-sm px-2.5" data-bs-dismiss="modal">Cancel</button>
           <button type="button" class="btn btn-danger btn-sm px-2.5 fw-semibold shadow-sm" id="confirmDeleteBtn" onclick="executeDeleteConsigner()">
@@ -827,7 +813,7 @@
 @push('scripts')
 <script>
     // Server-side loaded current page records
-    let consignersCurrentPage = @json($consigners->items());
+    let consigneesCurrentPage = @json($consignees->items());
     let activeViewingConsigner = null;
     let pendingDeleteId = null;
 
@@ -848,8 +834,8 @@
     }
 
     // View Details Modal with Clean SaaS Styling
-    function viewConsignerDetails(id) {
-        const c = consignersCurrentPage.find(item => item.id == id);
+    function viewConsigneeDetails(id) {
+        const c = consigneesCurrentPage.find(item => item.id == id);
         if (!c) return;
         activeViewingConsigner = c;
 
@@ -941,7 +927,7 @@
         document.getElementById('viewModalContent').innerHTML = html;
         const editBtn = document.getElementById('viewModalEditBtn');
         if (editBtn) editBtn.href = `/consigners/${c.id}/edit`;
-        const modal = new bootstrap.Modal(document.getElementById('consignerViewModal'));
+        const modal = new bootstrap.Modal(document.getElementById('consigneeViewModal'));
         modal.show();
     }
 
@@ -952,31 +938,31 @@
     }
 
     function stampInPdfEditor(id) {
-        const c = consignersCurrentPage.find(item => item.id == id);
+        const c = consigneesCurrentPage.find(item => item.id == id);
         if (!c) return;
         sessionStorage.setItem('reliance_stamp_consigner', JSON.stringify(c));
         window.location.href = "{{ route('pdf-editor.index') }}";
     }
 
     // Delete Modal & Action
-    function openDeleteConsignerModal(id) {
-        const c = consignersCurrentPage.find(item => item.id == id);
+    function openDeleteConsigneeModal(id) {
+        const c = consigneesCurrentPage.find(item => item.id == id);
         if (!c) return;
         pendingDeleteId = id;
-        document.getElementById('deleteConsignerName').textContent = c.name;
-        const modal = new bootstrap.Modal(document.getElementById('consignerDeleteModal'));
+        document.getElementById('deleteConsigneeName').textContent = c.name;
+        const modal = new bootstrap.Modal(document.getElementById('consigneeDeleteModal'));
         modal.show();
     }
 
     // AJAX: Toggle Consigner Status (Active / Inactive) In-Place
-    async function toggleConsignerStatus(id, currentStatus) {
+    async function toggleConsigneeStatus(id, currentStatus) {
         const btn = document.getElementById(`status-btn-${id}`);
         const dropdownItem = document.getElementById(`status-dropdown-btn-${id}`);
         const badge = document.getElementById(`status-badge-${id}`);
 
         // If currentStatus not passed, resolve from dataset or badge
         if (!currentStatus) {
-            const item = consignersCurrentPage.find(c => c.id == id);
+            const item = consigneesCurrentPage.find(c => c.id == id);
             currentStatus = item ? item.status : (badge && badge.textContent.includes('Active') ? 'Active' : 'Inactive');
         }
 
@@ -989,7 +975,7 @@
         }
 
         try {
-            const statusUrl = `{{ url('consigners') }}/${id}/status`;
+            const statusUrl = `{{ url('consignees') }}/${id}/status`;
 
             const response = await fetch(statusUrl, {
                 method: 'POST',
@@ -1017,12 +1003,12 @@
                 const updatedStatus = result.status;
 
                 // Update in-memory page array
-                const localItem = consignersCurrentPage.find(c => c.id == id);
+                const localItem = consigneesCurrentPage.find(c => c.id == id);
                 if (localItem) localItem.status = updatedStatus;
 
                 // Update badge HTML
                 if (btn) {
-                    btn.setAttribute('onclick', `toggleConsignerStatus(${id}, '${updatedStatus}')`);
+                    btn.setAttribute('onclick', `toggleConsigneeStatus(${id}, '${updatedStatus}')`);
                     if (updatedStatus === 'Active') {
                         btn.innerHTML = `
                             <span class="status-pill status-pill-active" id="status-badge-${id}">
@@ -1039,7 +1025,7 @@
                 }
 
                 if (dropdownItem) {
-                    dropdownItem.setAttribute('onclick', `toggleConsignerStatus(${id}, '${updatedStatus}')`);
+                    dropdownItem.setAttribute('onclick', `toggleConsigneeStatus(${id}, '${updatedStatus}')`);
                 }
 
                 if (window.showToast) {
@@ -1076,7 +1062,7 @@
         }
     }
 
-    // AJAX: Delete Consigner with In-Place Row Animation & Counter Updates
+    // AJAX: Delete Consignee with In-Place Row Animation & Counter Updates
     async function executeDeleteConsigner() {
         if (!pendingDeleteId) return;
 
@@ -1092,7 +1078,7 @@
             formData.append('_method', 'DELETE');
             formData.append('_token', window.csrfToken);
 
-            const deleteUrl = `{{ url('consigners') }}/${pendingDeleteId}/delete`;
+            const deleteUrl = `{{ url('consignees') }}/${pendingDeleteId}/delete`;
 
             const response = await fetch(deleteUrl, {
                 method: 'POST',
@@ -1114,7 +1100,7 @@
 
             if (result && result.success) {
                 // 1. Hide confirmation modal immediately
-                const modalEl = document.getElementById('consignerDeleteModal');
+                const modalEl = document.getElementById('consigneeDeleteModal');
                 const modalInstance = bootstrap.Modal.getInstance(modalEl);
                 if (modalInstance) modalInstance.hide();
 
@@ -1122,7 +1108,7 @@
                 pendingDeleteId = null;
 
                 // 2. Animate and remove the row from the table DOM in-place
-                const row = document.getElementById(`consigner-row-${deletedId}`);
+                const row = document.getElementById(`consignee-row-${deletedId}`);
                 if (row) {
                     row.style.transition = 'all 0.35s ease';
                     row.style.opacity = '0';
@@ -1133,10 +1119,10 @@
                         row.remove();
 
                         // 3. Update in-memory records array
-                        consignersCurrentPage = consignersCurrentPage.filter(c => c.id != deletedId);
+                        consigneesCurrentPage = consigneesCurrentPage.filter(c => c.id != deletedId);
 
                         // 4. Update Header and Footer Counters
-                        const remainingRows = document.querySelectorAll('.consigner-data-row');
+                        const remainingRows = document.querySelectorAll('.consignee-data-row');
                         const newTotal = typeof result.total !== 'undefined' 
                             ? result.total 
                             : Math.max(0, parseInt(document.getElementById('paginationTotalCount')?.textContent || '1') - 1);
@@ -1165,7 +1151,7 @@
 
                         // 5. If table is now empty, render empty state row
                         if (remainingRows.length === 0) {
-                            const tbody = document.getElementById('consignersTableBody');
+                            const tbody = document.getElementById('consigneesTableBody');
                             if (tbody && !document.getElementById('emptyConsignersRow')) {
                                 tbody.innerHTML = `
                                     <tr id="emptyConsignersRow">
@@ -1176,14 +1162,14 @@
                                             <h6 class="fw-bold text-dark mb-1">No Consigners Found</h6>
                                             <p class="text-muted small mb-2">No records found in this view.</p>
                                             <div class="d-flex justify-content-center gap-2">
-                                                <a href="{{ route('consigners.index') }}" class="btn btn-outline-secondary btn-sm px-2.5 py-1">Reset View</a>
-                                                <a href="{{ route('consigners.create') }}" class="btn btn-primary btn-sm px-2.5 py-1">Add Consigner</a>
+                                                <a href="{{ route('consignees.index') }}" class="btn btn-outline-secondary btn-sm px-2.5 py-1">Reset View</a>
+                                                <a href="{{ route('consignees.create') }}" class="btn btn-primary btn-sm px-2.5 py-1">Add Consignee</a>
                                             </div>
                                         </td>
                                     </tr>
                                 `;
                             }
-                            const footer = document.getElementById('consignersTableFooter');
+                            const footer = document.getElementById('consigneesTableFooter');
                             if (footer && newTotal === 0) footer.style.display = 'none';
                         }
                     }, 350);

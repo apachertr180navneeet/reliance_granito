@@ -103,6 +103,7 @@
                 </label>
                 <select class="form-select form-select-custom @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type" onchange="updateLivePreview()">
                   @php $currentType = old('entity_type', $consignee->entity_type); @endphp
+                  <option value="Exporter" {{ $currentType == 'Exporter' ? 'selected' : '' }}>Exporter</option>
                   <option value="Manufacturer Exporter" {{ $currentType == 'Manufacturer Exporter' ? 'selected' : '' }}>Manufacturer Exporter</option>
                   <option value="Merchant Exporter" {{ $currentType == 'Merchant Exporter' ? 'selected' : '' }}>Merchant Exporter</option>
                   <option value="Manufacturing Facility / Plant" {{ $currentType == 'Manufacturing Facility / Plant' ? 'selected' : '' }}>Manufacturing Facility / Plant</option>
@@ -116,23 +117,33 @@
           </div>
         </div>
 
-        <!-- Hidden preserve fields for Customs / Status -->
+        <!-- Hidden preserve fields for Customs, Factory / Region, Bank & Contacts -->
         <input type="hidden" name="iec" id="iec" value="{{ old('iec', $consignee->iec) }}">
         <input type="hidden" name="iec_branch" id="iec_branch" value="{{ old('iec_branch', $consignee->iec_branch ?? '0') }}">
         <input type="hidden" name="gstin" id="gstin" value="{{ old('gstin', $consignee->gstin ?? $consignee->tax_code) }}">
         <input type="hidden" name="pan" id="pan" value="{{ old('pan', $consignee->pan) }}">
         <input type="hidden" name="ad_code" id="ad_code" value="{{ old('ad_code', $consignee->ad_code) }}">
         <input type="hidden" name="status" id="status" value="{{ old('status', $consignee->status ?? 'Active') }}">
+        <input type="hidden" name="factory_address" id="factory_address" value="{{ old('factory_address', $consignee->factory_address) }}">
+        <input type="hidden" name="region" id="region" value="{{ old('region', $consignee->region ?? 'Gujarat') }}">
+        <input type="hidden" name="bank_name" id="bank_name" value="{{ old('bank_name', $consignee->bank_name ?? 'ICICI BANK LIMITED') }}">
+        <input type="hidden" name="bank_branch" id="bank_branch" value="{{ old('bank_branch', $consignee->bank_branch ?? 'JODHPUR BRANCH') }}">
+        <input type="hidden" name="bank_account_no" id="bank_account_no" value="{{ old('bank_account_no', $consignee->bank_account_no ?: '777705052052') }}">
+        <input type="hidden" name="bank_swift" id="bank_swift" value="{{ old('bank_swift', $consignee->bank_swift ?? ($consignee->bank_ifsc ?? 'ICIC0006827')) }}">
+        <input type="hidden" name="bank_address" id="bank_address" value="{{ old('bank_address', $consignee->bank_address ?? '14/67, Chopasni Housing Board, JODHPUR - 342003, RAJASTHAN (INDIA)') }}">
+        <input type="hidden" name="contact_person" id="contact_person" value="{{ old('contact_person', $consignee->contact_person) }}">
+        <input type="hidden" name="contact_phone" id="contact_phone" value="{{ old('contact_phone', $consignee->contact_phone) }}">
+        <input type="hidden" name="contact_email" id="contact_email" value="{{ old('contact_email', $consignee->contact_email) }}">
 
-        <!-- Section 2: Manufacturing Works & Physical Premises -->
+        <!-- Section 2: Registered Corporate Office Address & Contact Particulars -->
         <div class="consignee-form-card">
           <div class="consignee-form-header">
             <div class="form-header-icon amber">
               <i class="bi bi-geo-alt"></i>
             </div>
             <div>
-              <div class="form-header-title">Manufacturing Works & Physical Premises</div>
-              <div class="form-header-desc">Registered premises, manufacturing cluster, and official tax & contact particulars</div>
+              <div class="form-header-title">Corporate Office Address &amp; Contact Particulars</div>
+              <div class="form-header-desc">Registered premises and official tax &amp; communication particulars</div>
             </div>
           </div>
           <div class="p-3 p-lg-4">
@@ -144,31 +155,6 @@
                 </label>
                 <textarea class="form-control form-control-custom @error('registered_address') is-invalid @enderror" id="registered_address" name="registered_address" rows="2" required placeholder="Plot / Survey No, Industrial Area, City, District, State, PIN Code" oninput="updateLivePreview()">{{ old('registered_address', $consignee->registered_address) }}</textarea>
                 @error('registered_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-7">
-                <label for="factory_address" class="form-label-custom">
-                  <span>Factory / Manufacturing Works Address</span>
-                  <span class="text-muted fw-normal small">Plant Site</span>
-                </label>
-                <textarea class="form-control form-control-custom @error('factory_address') is-invalid @enderror" id="factory_address" name="factory_address" rows="2" placeholder="Premises Highway / GIDC, Gujarat - 363642">{{ old('factory_address', $consignee->factory_address) }}</textarea>
-                @error('factory_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-5">
-                <label for="region" class="form-label-custom">
-                  <span>Primary Manufacturing Region</span>
-                </label>
-                @php $currentRegion = old('region', $consignee->region ?? 'Gujarat'); @endphp
-                <select class="form-select form-select-custom @error('region') is-invalid @enderror" id="region" name="region" onchange="updateLivePreview()">
-                  <option value="Gujarat" {{ in_array($currentRegion, ['Gujarat', 'Morbi']) ? 'selected' : '' }}>Gujarat Ceramic Cluster</option>
-                  <option value="Jodhpur" {{ $currentRegion == 'Jodhpur' ? 'selected' : '' }}>Jodhpur Granite Hub (Rajasthan)</option>
-                </select>
-                @error('region')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
               </div>
@@ -207,116 +193,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- Section 3: Authorized Dealer Forex Bank Details -->
-        <div class="consignee-form-card">
-          <div class="consignee-form-header">
-            <div class="form-header-icon emerald">
-              <i class="bi bi-bank"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Dealer Forex Bank Details</div>
-              <div class="form-header-desc">Customs AD Bank where foreign inward export remittances and BRC are processed</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label for="bank_name" class="form-label-custom">
-                  <span>Bank Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" value="{{ old('bank_name', $consignee->bank_name ?? 'ICICI BANK LIMITED') }}" placeholder="e.g. ICICI BANK LIMITED" oninput="updateLivePreview()">
-                @error('bank_name')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_branch" class="form-label-custom">
-                  <span>Branch Name</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_branch') is-invalid @enderror" id="bank_branch" name="bank_branch" value="{{ old('bank_branch', $consignee->bank_branch ?? 'JODHPUR BRANCH') }}" placeholder="e.g. JODHPUR BRANCH" oninput="updateLivePreview()">
-                @error('bank_branch')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_account_no" class="form-label-custom">
-                  <span>Account Number <span class="req-star">*</span></span>
-                  <span class="text-primary fw-bold small">Correct: 777705052052</span>
-                </label>
-                <input type="text" class="form-control form-control-custom font-monospace fw-bold @error('bank_account_no') is-invalid @enderror" id="bank_account_no" name="bank_account_no" value="{{ old('bank_account_no', $consignee->bank_account_no ?: '777705052052') }}" required placeholder="777705052052" oninput="updateLivePreview()">
-                @error('bank_account_no')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-md-6">
-                <label for="bank_swift" class="form-label-custom">
-                  <span>IFSC / SWIFT Code</span>
-                </label>
-                <input type="text" class="form-control form-control-custom font-monospace @error('bank_swift') is-invalid @enderror" id="bank_swift" name="bank_swift" value="{{ old('bank_swift', $consignee->bank_swift ?? ($consignee->bank_ifsc ?? 'ICICINBBCTS')) }}" placeholder="e.g. ICICINBBCTS" oninput="updateLivePreview()">
-                @error('bank_swift')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-
-              <div class="col-12">
-                <label for="bank_address" class="form-label-custom">
-                  <span>Bank Address</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('bank_address') is-invalid @enderror" id="bank_address" name="bank_address" value="{{ old('bank_address', $consignee->bank_address ?? '14/67, Chopasni Housing Board, JODHPUR - 342003, RAJASTHAN (INDIA)') }}" placeholder="Full Branch Address" oninput="updateLivePreview()">
-                @error('bank_address')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Section 5: Authorized Key Contact -->
-        <div class="consignee-form-card">
-          <div class="consignee-form-header">
-            <div class="form-header-icon primary">
-              <i class="bi bi-person-badge"></i>
-            </div>
-            <div>
-              <div class="form-header-title">Authorized Liaison & Key Contact</div>
-              <div class="form-header-desc">Key official responsible for export documentation signing and compliance</div>
-            </div>
-          </div>
-          <div class="p-3 p-lg-4">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <label for="contact_person" class="form-label-custom">
-                  <span>Key Contact Person</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_person') is-invalid @enderror" id="contact_person" name="contact_person" value="{{ old('contact_person', $consignee->contact_person) }}" placeholder="e.g. Rajesh B. Patel">
-                @error('contact_person')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_phone" class="form-label-custom">
-                  <span>Direct Mobile / Phone</span>
-                </label>
-                <input type="text" class="form-control form-control-custom @error('contact_phone') is-invalid @enderror" id="contact_phone" name="contact_phone" value="{{ old('contact_phone', $consignee->contact_phone) }}" placeholder="e.g. +91 98252 14690">
-                @error('contact_phone')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-              <div class="col-md-4">
-                <label for="contact_email" class="form-label-custom">
-                  <span>Official Email Address</span>
-                </label>
-                <input type="email" class="form-control form-control-custom @error('contact_email') is-invalid @enderror" id="contact_email" name="contact_email" value="{{ old('contact_email', $consignee->contact_email) }}" placeholder="e.g. export@reliancegranito.com">
-                @error('contact_email')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
         </div>
 
         <!-- Section 6: Create Commercial Invoice Table (Variables Passed) -->
@@ -425,9 +301,6 @@
                 <div class="mb-1 text-truncate" id="previewAddress">
                   <i class="bi bi-geo-alt text-primary me-1"></i>{{ $consignee->registered_address }}
                 </div>
-                <div class="text-truncate" id="previewBank">
-                  <i class="bi bi-bank text-secondary me-1"></i>{{ $consignee->forex_bank ?? 'Standard Export Bank' }}
-                </div>
               </div>
             </div>
           </div>
@@ -526,7 +399,9 @@
     document.getElementById('previewGstin').textContent = gstin;
     document.getElementById('previewAdCode').textContent = adCode;
     document.getElementById('previewAddress').innerHTML = `<i class="bi bi-geo-alt text-primary me-1"></i>${address}`;
-    document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    if (document.getElementById('previewBank')) {
+      document.getElementById('previewBank').innerHTML = `<i class="bi bi-bank text-secondary me-1"></i>${bank}`;
+    }
 
     // Also sync variables into the Commercial Invoice table if present
     const tableConsigneeName = document.getElementById('consigneeNameDisplay');

@@ -525,7 +525,7 @@
                 <label class="form-label small fw-semibold text-muted mb-0.5" title="ISO Certification Details">ISO Certification</label>
                 <input type="text" name="iso_certification" id="inputIsoCert" class="form-control form-control-sm font-monospace" value="{{ $invoice['iso_certification'] ?? '' }}" oninput="syncVariable('isoCertDisplay', this.value)" placeholder="e.g. ISO 9001:2015">
               </div>
-              <div class="col-6">
+              <div class="col-6" id="lutRuleFormGroup" style="{{ ($invoice['invoice_format'] ?? 'LUT') === 'IGST' ? 'display: none;' : '' }}">
                 <label class="form-label small fw-semibold text-muted mb-0.5">LUT / Export Rule</label>
                 <input type="text" name="lut_no" id="inputLutRule" class="form-control form-control-sm font-monospace" value="{{ $invoice['lut_no'] ?? '' }}" oninput="syncVariable('lutRuleDisplay', this.value)" placeholder="e.g. UNDER LUT NO - 06/LUT">
               </div>
@@ -968,6 +968,16 @@ function onFormatChange(fmt) {
   const igstSettingsBox = document.getElementById("igstFxSettingsBox");
   const badge = document.getElementById("formatStatusBadge");
 
+  const lutField = document.getElementById("lutRuleFormGroup");
+  if (lutField) lutField.style.display = (fmt === "IGST") ? "none" : "";
+  const tableStuffHdr = document.getElementById("tableStuffHeader");
+  if (tableStuffHdr) tableStuffHdr.style.display = (fmt === "IGST") ? "none" : "";
+  const colStuff = document.getElementById("colStuff");
+  if (colStuff) colStuff.style.display = (fmt === "IGST") ? "none" : "";
+  document.querySelectorAll(".item-stuff-group").forEach(el => {
+    el.style.display = (fmt === "IGST") ? "none" : "";
+  });
+
   if (fmt === "IGST") {
     if (banner) banner.textContent = "SUPPLY MEANT FOR EXPORT WITH PAYMENT OF IGST";
     if (lutRow) lutRow.style.display = "none";
@@ -1357,6 +1367,14 @@ function renderItemsForm() {
         </div>
       </div>
 
+      <!-- Stuff Details / EPC (Only for LUT Invoices) -->
+      <div class="row g-2 mb-2 item-stuff-group" style="${currentFormat === 'IGST' ? 'display: none;' : ''}">
+        <div class="col-12">
+          <label class="form-label small fw-semibold text-muted mb-0.5">Stuff Details / EPC</label>
+          <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g. FACTORY STUFFED / EPCG" value="${escapeHtml(item.stuff_details || item.epc_details || '')}" oninput="updateItemField(${idx}, 'stuff_details', this.value, false)">
+        </div>
+      </div>
+
       <!-- Description of Goods with Auto HSN Dropdown -->
       <div class="mb-2">
         <div class="d-flex align-items-center justify-content-between mb-0.5">
@@ -1518,6 +1536,11 @@ function renderItemsTable() {
           <div class="fw-bold">${escapeHtml(item.container_no || '')}</div>
           ${item.trailer_no ? `<div class="small text-muted">${escapeHtml(item.trailer_no)}</div>` : ''}
         </td>
+        ${currentFormat !== 'IGST' ? `
+          <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
+            ${escapeHtml(item.stuff_details || item.epc_details || '-')}
+          </td>
+        ` : ''}
         <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
           <div class="fw-bold text-uppercase">${formattedDesc}</div>
         </td>
@@ -1539,7 +1562,25 @@ function renderItemsTable() {
 
   totalAmt = Number(totalAmt.toFixed(2));
   const rounded = Math.round(totalAmt);
-  const words = totalAmt > 0 ? convertNumberToWords(currentCurrency === 'INR' ? rounded : totalAmt, currentCurrency) : '';
+  const words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
+
+  // Synchronize colspans for summary rows based on format
+  const colCount = (currentFormat === 'IGST') ? 7 : 8;
+  const originColspan = (currentFormat === 'IGST') ? 4 : 5;
+  const totalSqmtColspan = (currentFormat === 'IGST') ? 3 : 4;
+  
+  const originCell = document.getElementById("originClauseCell");
+  if (originCell) originCell.colSpan = originColspan;
+  const sqmtCell = document.getElementById("totalSqmtCell");
+  if (sqmtCell) sqmtCell.colSpan = totalSqmtColspan;
+  const igstBreakdownOriginCell = document.getElementById("igstBreakdownOriginCell");
+  if (igstBreakdownOriginCell) igstBreakdownOriginCell.colSpan = originColspan;
+  const wordsCell = document.getElementById("amountInWordsCell");
+  if (wordsCell) wordsCell.colSpan = colCount;
+  const suppliedCell = document.getElementById("suppliedByCell");
+  if (suppliedCell) suppliedCell.colSpan = colCount;
+  const schemesCell = document.getElementById("schemesCell");
+  if (schemesCell) schemesCell.colSpan = colCount;
 
   // Update Table Display Elements
   syncVariable("totalQuantityDisplay", totalQty > 0 ? totalQty.toFixed(3) : "0.000");
@@ -1595,7 +1636,7 @@ function prepareInvoiceSubmission() {
   });
 
   const rounded = Math.round(totalAmt);
-  const words = totalAmt > 0 ? convertNumberToWords(currentCurrency === 'INR' ? rounded : totalAmt, currentCurrency) : '';
+  const words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
 
   const allContainers = Array.from(new Set(invoiceItems.map(it => (it.container_no || '').trim()).filter(Boolean)));
   const cEl = document.getElementById("inputContainer");

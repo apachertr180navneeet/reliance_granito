@@ -28,8 +28,8 @@
   $noOfContainers = !empty($invoice['no_of_containers']) ? (int)$invoice['no_of_containers'] : '';
   $grossWt = $invoice['gross_weight'] ?? '';
   $netWt = $invoice['net_weight'] ?? '';
-  $isoCert = $invoice['iso_certification'] ?? '';
-  $lutRule = $invoice['lut_no'] ?? '';
+  $isoCert = !empty($invoice['iso_certification']) ? $invoice['iso_certification'] : ($certifications['iso_certification'] ?? ($settings->iso_certification ?? 'ISO 9001:2015 IC/9534879/24'));
+  $lutRule = (!$isIgst) ? (!empty($invoice['lut_no']) ? $invoice['lut_no'] : ($settings->lut_rule ?? ($exporter['lut_rule'] ?? 'UNDER LUT NO - 06/LUT RULE 96A/2026-2027 UNDER GST/DIV E/JODHPUR Via ARN NO. AD080226010208C'))) : '';
   $notifyParties = is_array($invoice['notify_parties'] ?? null) ? $invoice['notify_parties'] : [];
 
   // Multi-container aggregation
@@ -149,11 +149,19 @@
                   <strong>GSTIN :</strong> <span class="font-monospace fw-bold">{{ $exporter['gstin'] ?? '' }}</span>
                 </td>
               </tr>
-              <tr style="border-bottom: 1px solid #000; {{ $isIgst ? 'display: none;' : '' }}" id="termsOfExportRow">
+              @if(!$isIgst)
+              <tr style="border-bottom: 1px solid #000;" id="termsOfExportRow">
                 <td colspan="2" class="p-1" style="font-size: 9px;">
                   <strong>Terms of Export :</strong> <span id="lutRuleDisplay">{{ $lutRule }}</span>
                 </td>
               </tr>
+              @elseif(!empty($editable))
+              <tr style="border-bottom: 1px solid #000; display: none;" id="termsOfExportRow">
+                <td colspan="2" class="p-1" style="font-size: 9px;">
+                  <strong>Terms of Export :</strong> <span id="lutRuleDisplay"></span>
+                </td>
+              </tr>
+              @endif
               <tr>
                 <td class="p-1" style="border-right: 1px solid #000; width: 50%;">
                   <div class="fw-bold text-uppercase" style="font-size: 9px;">CONTAINER NO.</div>
@@ -173,7 +181,7 @@
           <!-- Consignee (50%) -->
           <td class="p-2 align-top" style="width: 50%; border-right: 1.5px solid #000;">
             <div class="text-decoration-underline fw-bold mb-1" style="font-size: 11px;">Consignee / Buyer:</div>
-            <div class="fw-bold text-uppercase mb-1" id="consigneeNameDisplay" style="font-size: 11px;">
+            <div class="fw-bold text-uppercase mb-1" id="consigneeNameDisplay" style="font-size: 11px; word-break: break-word;">
               @if($isToOrder)
                 TO THE ORDER
               @else
@@ -202,7 +210,7 @@
           <!-- Buyer (If other than Consignee) (50%) -->
           <td class="p-2 align-top" style="width: 50%;">
             <div class="text-decoration-underline fw-bold mb-1" style="font-size: 11px;">Buyer (If other than Consignee):</div>
-            <div class="fw-bold text-uppercase mb-1" id="buyerOtherNameDisplay" style="font-size: 11px;">
+            <div class="fw-bold text-uppercase mb-1" id="buyerOtherNameDisplay" style="font-size: 11px; word-break: break-word;">
               {{ $invoice['buyer_name'] ?? ($buyerOther['name'] ?? '') }}
             </div>
             <div style="font-size: 10px;" id="buyerOtherAddressDisplay">
@@ -322,25 +330,44 @@
     </table>
 
     <!-- Goods Table Column Headers & Dedicated Tbody -->
+    @php
+      $colCount = $isIgst ? 7 : 8;
+      $originColspan = $isIgst ? 4 : 5;
+      $totalSqmtColspan = $isIgst ? 3 : 4;
+    @endphp
     <table class="table-invoice-items w-100" style="border-collapse: collapse; table-layout: fixed; font-size: 10.5px; width: 100%;">
-      <colgroup>
-        <col style="width: 9%;">
-        <col style="width: 14%;">
-        <col style="width: 32%;">
-        <col style="width: 10%;">
-        <col style="width: 11%;">
-        <col style="width: 10%;">
-        <col style="width: 14%;">
+      <colgroup id="tableColgroup">
+        @if(!$isIgst)
+          <col style="width: 8%;">
+          <col style="width: 13%;">
+          <col style="width: 12%;" id="colStuff">
+          <col style="width: 26%;">
+          <col style="width: 9%;">
+          <col style="width: 10%;">
+          <col style="width: 10%;">
+          <col style="width: 12%;">
+        @else
+          <col style="width: 9%;">
+          <col style="width: 14%;">
+          <col style="width: 32%;">
+          <col style="width: 10%;">
+          <col style="width: 11%;">
+          <col style="width: 10%;">
+          <col style="width: 14%;">
+        @endif
       </colgroup>
       <thead>
         <tr style="border-bottom: 1.5px solid #000; background: #f1f5f9; text-align: center; font-size: 10px; font-weight: bold;">
-          <th class="p-1" style="width: 9%; border-right: 1px solid #000;">Marks & Nos</th>
-          <th class="p-1" style="width: 14%; border-right: 1px solid #000;">Container No. Trailer</th>
-          <th class="p-1" style="width: 32%; border-right: 1px solid #000;">Description of Goods</th>
-          <th class="p-1" style="width: 10%; border-right: 1px solid #000;">HSN Code</th>
-          <th class="p-1" style="width: 11%; border-right: 1px solid #000;">Quantity<br>(SQM.)</th>
-          <th class="p-1" style="width: 10%; border-right: 1px solid #000;" id="tableRateHeader">Rate Per<br>(SQM.) <span id="rateTermSpan">{{ $term }}</span> (<span class="currency-symbol">{{ $currSymbol }}</span>)</th>
-          <th class="p-1" style="width: 14%;" id="tableAmountHeader">AMOUNT<br><span id="amountCurrSpan"><span class="currency-symbol">{{ $currSymbol }}</span> (<span class="currency-code">{{ $currCode }}</span>)</span></th>
+          <th class="p-1" style="border-right: 1px solid #000;">Marks & Nos</th>
+          <th class="p-1" style="border-right: 1px solid #000;">Container No. Trailer</th>
+          @if(!$isIgst)
+            <th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Stuff Details / EPC</th>
+          @endif
+          <th class="p-1" style="border-right: 1px solid #000;">Description of Goods</th>
+          <th class="p-1" style="border-right: 1px solid #000;">HSN Code</th>
+          <th class="p-1" style="border-right: 1px solid #000;">Quantity<br>(SQM.)</th>
+          <th class="p-1" style="border-right: 1px solid #000;" id="tableRateHeader">Rate Per<br>(SQM.) <span id="rateTermSpan">{{ $term }}</span> (<span class="currency-symbol">{{ $currSymbol }}</span>)</th>
+          <th class="p-1" id="tableAmountHeader">AMOUNT<br><span id="amountCurrSpan"><span class="currency-symbol">{{ $currSymbol }}</span> (<span class="currency-code">{{ $currCode }}</span>)</span></th>
         </tr>
       </thead>
 
@@ -358,6 +385,11 @@
               <div class="small text-muted">{{ $it['trailer_no'] }}</div>
             @endif
           </td>
+          @if(!$isIgst)
+            <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
+              {{ $it['stuff_details'] ?? ($it['epc_details'] ?? ($invoice['epcg_details'] ?? '-')) }}
+            </td>
+          @endif
           <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
             <div class="fw-bold text-uppercase">{!! nl2br(e($it['description'] ?? '')) !!}</div>
           </td>
@@ -383,7 +415,7 @@
       <tbody>
         <!-- Origin & Subtotal Row -->
         <tr style="border-bottom: 1px solid #000; font-size: 10.5px;">
-          <td colspan="4" class="p-1.5 fst-italic fw-bold" style="border-right: 1px solid #000;">
+          <td colspan="{{ $originColspan }}" class="p-1.5 fst-italic fw-bold" id="originClauseCell" style="border-right: 1px solid #000;">
             {{ $invoice['origin_clause'] ?? 'GOODS ARE OF INDIAN ORIGIN' }}
           </td>
           <td colspan="2" class="p-1.5 text-end fw-bold" style="border-right: 1px solid #000;">
@@ -396,7 +428,7 @@
 
         <!-- Total SQMT & Rounded Total Row -->
         <tr style="border-bottom: 1.5px solid #000; font-size: 11px; background: #fafafa;">
-          <td colspan="3" class="p-1.5 text-end fw-bold" style="border-right: 1px solid #000;">
+          <td colspan="{{ $totalSqmtColspan }}" class="p-1.5 text-end fw-bold" id="totalSqmtCell" style="border-right: 1px solid #000;">
             TOTAL SQ MT.
           </td>
           <td class="p-1.5 text-center fw-bold font-monospace" id="totalQuantityDisplay" style="border-right: 1px solid #000;">
@@ -412,7 +444,7 @@
 
         <!-- Optional IGST Breakdown Row (When IGST Format selected) -->
         <tr style="border-bottom: 1px solid #000; font-size: 10.5px; background: #fdfdfd; {{ $isIgst ? '' : 'display: none;' }}" id="igstBreakdownRow">
-          <td colspan="4" class="p-1.5" style="border-right: 1px solid #000;">
+          <td colspan="{{ $originColspan }}" class="p-1.5" id="igstBreakdownOriginCell" style="border-right: 1px solid #000;">
             <div id="igstFxContainer" style="{{ $curr === 'USD' ? '' : 'display: none;' }}">
               <strong>Exchange Rate:</strong> 1 USD = ₹ <span id="displayExchangeRate">{{ number_format($invoice['exchange_rate'] ?? 94.20, 2) }}</span>
             </div>
@@ -430,7 +462,7 @@
 
         <!-- Amount In Words Row -->
         <tr style="border-bottom: 1px solid #000; font-size: 10px;">
-          <td colspan="7" class="px-2 py-1 fw-bold" style="line-height: 1.35; background: #fff;">
+          <td colspan="{{ $colCount }}" class="px-2 py-1 fw-bold" id="amountInWordsCell" style="line-height: 1.35; background: #fff;">
             <div>
               <span>Amount In Words (<span class="currency-code">{{ $currCode }}</span>):</span>
               <span class="fw-bold text-uppercase ms-1" id="amountInWordsDisplay" style="font-weight: 800; letter-spacing: 0.02em;">{{ $amountInWords ?? '' }}</span>
@@ -451,7 +483,7 @@
 
         <!-- Manufactured / Supplied By & Export Schemes Rows -->
         <tr style="border-bottom: 1px solid #000; font-size: 9px;" id="suppliedBySectionRow">
-          <td colspan="7" class="px-2 py-1" style="background: #fafafa;">
+          <td colspan="{{ $colCount }}" class="px-2 py-1" id="suppliedByCell" style="background: #fafafa;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
                 <strong>MANUFACTURED / SUPPLIED BY :</strong>
@@ -468,11 +500,15 @@
           </td>
         </tr>
         <tr style="border-bottom: 1.5px solid #000; font-size: 9px;" id="schemesSectionRow">
-          <td colspan="7" class="px-2 py-1" style="background: #fff;">
+          <td colspan="{{ $colCount }}" class="px-2 py-1" id="schemesCell" style="background: #fff;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <div><strong>DRAWBACK SCHEME :</strong> <span id="drawbackDetailsDisplay">{{ $invoice['drawback_details'] ?? 'DUTY DRAWBACK UNDER SEC 75' }}</span></div>
-              <div><strong>UNDER EPCG SCHEME :</strong> <span id="epcgDetailsDisplay">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</span></div>
-              <div><strong>PARTY NAME :</strong> <span class="fw-bold text-uppercase" id="schemePartyNameDisplay">{{ $invoice['scheme_party_name'] ?? ($exporter['name'] ?? 'RELIANCE GRANITO') }}</span></div>
+              @if(!empty($invoice['drawback_details']))
+                <div><strong>DRAWBACK SCHEME :</strong> <span id="drawbackDetailsDisplay">{{ $invoice['drawback_details'] }}</span></div>
+              @endif
+              @if(!empty($invoice['epcg_details']))
+                <div><strong>UNDER EPCG SCHEME :</strong> <span id="epcgDetailsDisplay">{{ $invoice['epcg_details'] }}</span></div>
+              @endif
+              <div><strong>THIRD PARTY DETAILS :</strong> <span class="fw-bold text-uppercase" id="schemePartyNameDisplay">{{ $invoice['scheme_party_name'] ?? ($invoice['supplied_by_name'] ?? ($exporter['name'] ?? 'RELIANCE GRANITO')) }}</span></div>
             </div>
           </td>
         </tr>
