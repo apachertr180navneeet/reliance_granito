@@ -467,13 +467,10 @@
           <div class="card-body p-3">
             
             <div class="row g-2 mb-2">
-              <div class="col-7">
+              <div class="col-12">
                 <label class="form-label small fw-semibold text-muted mb-0.5">Container Number(s)</label>
                 <input type="text" name="container_number" id="inputContainer" class="form-control form-control-sm font-monospace fw-bold text-uppercase" value="{{ $invoice['container_number'] ?? '' }}" oninput="onContainerNumberInput(this.value)" placeholder="e.g. TCLU7789571, MEDU1234567">
-              </div>
-              <div class="col-5">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Trailer / Vehicle No</label>
-                <input type="text" name="trailer_number" id="inputTrailer" class="form-control form-control-sm font-monospace text-uppercase" value="{{ $invoice['trailer_number'] ?? '' }}" oninput="syncVariable('trailerNoDisplay', this.value)" placeholder="e.g. TN02BB9434">
+                <input type="hidden" name="trailer_number" id="inputTrailer" value="{{ $invoice['trailer_number'] ?? '' }}">
               </div>
             </div>
 
@@ -968,8 +965,31 @@ function onFormatChange(fmt) {
   if (lutField) lutField.style.display = (fmt === "IGST") ? "none" : "";
   const tableStuffHdr = document.getElementById("tableStuffHeader");
   if (tableStuffHdr) tableStuffHdr.style.display = (fmt === "IGST") ? "none" : "";
-  const colStuff = document.getElementById("colStuff");
-  if (colStuff) colStuff.style.display = (fmt === "IGST") ? "none" : "";
+  const colgroup = document.getElementById("tableColgroup");
+  if (colgroup) {
+    if (fmt === "IGST") {
+      colgroup.innerHTML = `
+        <col style="width: 9%;">
+        <col style="width: 14%;">
+        <col style="width: 32%;">
+        <col style="width: 10%;">
+        <col style="width: 11%;">
+        <col style="width: 10%;">
+        <col style="width: 14%;">
+      `;
+    } else {
+      colgroup.innerHTML = `
+        <col style="width: 8%;">
+        <col style="width: 13%;">
+        <col style="width: 12%;" id="colStuff">
+        <col style="width: 26%;">
+        <col style="width: 9%;">
+        <col style="width: 10%;">
+        <col style="width: 10%;">
+        <col style="width: 12%;">
+      `;
+    }
+  }
   document.querySelectorAll(".item-stuff-group").forEach(el => {
     el.style.display = (fmt === "IGST") ? "none" : "";
   });
@@ -1242,6 +1262,31 @@ function onPresetDescriptionSelect(idx, val) {
   recalculateTotals();
 }
 
+function onDescriptionInput(idx, val) {
+  invoiceItems[idx].description = val;
+  const upper = (val || '').toUpperCase();
+  
+  // Auto-detect HSN if HSN is empty or matches one of standard HSN codes
+  const currentHsn = (invoiceItems[idx].hsn_code || '').trim();
+  const standardHsns = ['68022390', '69072100', '68022190', ''];
+  if (standardHsns.includes(currentHsn)) {
+    let autoHsn = '';
+    if (upper.includes('GRANITE')) {
+      autoHsn = '68022390';
+    } else if (upper.includes('TILE') || upper.includes('PORCELAIN')) {
+      autoHsn = '69072100';
+    } else if (upper.includes('MARBLE')) {
+      autoHsn = '68022190';
+    }
+    if (autoHsn && autoHsn !== currentHsn) {
+      invoiceItems[idx].hsn_code = autoHsn;
+      const hsnField = document.getElementById(`item-hsn-${idx}`);
+      if (hsnField) hsnField.value = autoHsn;
+    }
+  }
+  recalculateTotals();
+}
+
 function onContainerNumberInput(val) {
   syncVariable('containerNoDisplay', val);
   if (invoiceItems.length > 0 && !invoiceItems[0].container_no) {
@@ -1346,16 +1391,10 @@ function renderItemsForm() {
         ` : ''}
       </div>
 
-      <!-- Container Number & Trailer / Vehicle No (Per Item) -->
-      <div class="row g-2 mb-2">
-        <div class="col-6">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Container Number</label>
-          <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. DFSU3044515" value="${escapeHtml(item.container_no || '')}" oninput="updateItemField(${idx}, 'container_no', this.value, false)">
-        </div>
-        <div class="col-6">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Trailer / Vehicle No</label>
-          <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. TN02BB9434" value="${escapeHtml(item.trailer_no || '')}" oninput="updateItemField(${idx}, 'trailer_no', this.value, false)">
-        </div>
+      <!-- Container Number (Per Item) -->
+      <div class="mb-2">
+        <label class="form-label small fw-semibold text-muted mb-0.5">Container Number</label>
+        <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. DFSU3044515" value="${escapeHtml(item.container_no || '')}" oninput="updateItemField(${idx}, 'container_no', this.value, false)">
       </div>
 
       <div class="row g-2 mb-2">
@@ -1373,11 +1412,11 @@ function renderItemsForm() {
         </div>
       </div>
 
-      <!-- Stuff Details / EPC (Only for LUT Invoices) -->
+      <!-- Supplementary Details & EPC (Only for LUT Invoices) -->
       <div class="row g-2 mb-2 item-stuff-group" style="${currentFormat === 'IGST' ? 'display: none;' : ''}">
         <div class="col-12">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Stuff Details / EPC</label>
-          <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g. FACTORY STUFFED / EPCG" value="${escapeHtml(item.stuff_details || item.epc_details || '')}" oninput="updateItemField(${idx}, 'stuff_details', this.value, false)">
+          <label class="form-label small fw-semibold text-muted mb-0.5">Supplementary Details &amp; EPC</label>
+          <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g. DRAWBACKS UNDER EPCG / FACTORY STUFFED" value="${escapeHtml(item.stuff_details || item.epc_details || '')}" oninput="updateItemField(${idx}, 'stuff_details', this.value, false)">
         </div>
       </div>
 
@@ -1390,12 +1429,15 @@ function renderItemsForm() {
             <select class="form-select form-select-sm py-0 px-1" style="font-size: 0.75rem; width: auto;" onchange="onPresetDescriptionSelect(${idx}, this.value)">
               <option value="">Quick Select Goods &amp; HSN...</option>
               <option value="Polished Granite Slabs">Polished Granite Slabs (68022390)</option>
+              <option value="Granite">Granite (68022390)</option>
               <option value="Porcelain Glazed Tiles">Porcelain Glazed Tiles (69072100)</option>
+              <option value="Tiles">Tiles (69072100)</option>
+              <option value="Marble">Marble (68022190)</option>
               <option value="Marble Tiles">Marble Tiles (68022190)</option>
             </select>
           </div>
         </div>
-        <textarea id="item-desc-${idx}" class="form-control form-control-sm" rows="2" placeholder="e.g. POLISHED GRANITE SLABS..." oninput="updateItemField(${idx}, 'description', this.value, false)">${escapeHtml(item.description || '')}</textarea>
+        <textarea id="item-desc-${idx}" class="form-control form-control-sm" rows="2" placeholder="e.g. POLISHED GRANITE SLABS..." oninput="onDescriptionInput(${idx}, this.value)">${escapeHtml(item.description || '')}</textarea>
       </div>
 
       <div class="row g-2 mb-2">
@@ -1410,18 +1452,6 @@ function renderItemsForm() {
         <div class="col-4">
           <label class="form-label small fw-semibold text-muted mb-0.5">Amount</label>
           <input type="text" readonly id="item-amt-${idx}" class="form-control form-control-sm font-monospace bg-light fw-bold text-primary" value="${item.amount > 0 ? (currentCurrency === 'USD' ? '$' : '₹') + Number(item.amount).toFixed(2) : (currentCurrency === 'USD' ? '$0.00' : '₹0.00')}">
-        </div>
-      </div>
-
-      <!-- Container Weights (Per Item/Container) -->
-      <div class="row g-2">
-        <div class="col-6">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Item Net Weight (KG)</label>
-          <input type="number" step="0.01" class="form-control form-control-sm font-monospace" placeholder="Net Wt" value="${item.net_weight || ''}" oninput="updateItemField(${idx}, 'net_weight', this.value, false)">
-        </div>
-        <div class="col-6">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Item Gross Weight (KG)</label>
-          <input type="number" step="0.01" class="form-control form-control-sm font-monospace" placeholder="Gross Wt" value="${item.gross_weight || ''}" oninput="updateItemField(${idx}, 'gross_weight', this.value, false)">
         </div>
       </div>
     </div>
@@ -1536,11 +1566,11 @@ function renderItemsTable() {
     return `
       <tr class="align-top invoice-item-row" style="border-bottom: 1px solid #000; font-size: 10.5px;">
         <td class="p-1.5 text-center align-top item-marks" style="border-right: 1px solid #000;">
-          <div class="fw-bold">${escapeHtml(item.marks_numbers || '')}</div>
+          <div class="fw-bold">${escapeHtml(item.marks_numbers || (item.packages ? item.packages + ' PKGS' : ''))}</div>
+          ${item.marks_numbers && item.packages ? `<div class="small text-muted">${escapeHtml(item.packages)} PKGS</div>` : ''}
         </td>
         <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
           <div class="fw-bold">${escapeHtml(item.container_no || '')}</div>
-          ${item.trailer_no ? `<div class="small text-muted">${escapeHtml(item.trailer_no)}</div>` : ''}
         </td>
         ${currentFormat !== 'IGST' ? `
           <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
@@ -1588,6 +1618,15 @@ function renderItemsTable() {
   const schemesCell = document.getElementById("schemesCell");
   if (schemesCell) schemesCell.colSpan = colCount;
 
+  let taxableValInr = currentCurrency === 'USD' ? Number((totalAmt * exRate).toFixed(2)) : totalAmt;
+  let igstAmtInr = currentFormat === 'IGST' ? Number((taxableValInr * (igstRate / 100)).toFixed(2)) : 0;
+  let totalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
+  let inrWords = totalInrWithIgst > 0 ? helperInrWords(Math.round(totalInrWithIgst)) + " RUPEES ONLY" : "";
+
+  if (currentFormat === 'IGST' && currentCurrency === 'INR') {
+    words = inrWords;
+  }
+
   // Update Table Display Elements
   syncVariable("totalQuantityDisplay", totalQty > 0 ? totalQty.toFixed(3) : "0.000");
   syncVariable("totalAmountDisplay", sym + " " + totalAmt.toFixed(2));
@@ -1604,23 +1643,17 @@ function renderItemsTable() {
   if (sRnd) sRnd.textContent = sym + rounded.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   if (stickyAmt) stickyAmt.textContent = sym + rounded.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
-  // Calculate IGST if applicable
-  const exRateInput = document.getElementById("inputExchangeRate");
-  const igstRateInput = document.getElementById("inputIgstRate");
-  const exRate = exRateInput ? (parseFloat(exRateInput.value) || 94.20) : 94.20;
-  const igstRate = igstRateInput ? (parseFloat(igstRateInput.value) || 18.00) : 18.00;
-
-  let taxableValInr = currentCurrency === 'USD' ? Number((totalAmt * exRate).toFixed(2)) : totalAmt;
-  let igstAmtInr = currentFormat === 'IGST' ? Number((taxableValInr * (igstRate / 100)).toFixed(2)) : 0;
-  let totalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
-  let inrWords = totalInrWithIgst > 0 ? helperInrWords(Math.round(totalInrWithIgst)) + " RUPEES ONLY" : "";
-
   syncVariable("displayExchangeRate", exRate.toFixed(2));
   syncVariable("displayTaxableValue", taxableValInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("displayIgstRate", igstRate.toFixed(0));
   syncVariable("displayIgstAmount", "₹ " + igstAmtInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("displayTotalInrWithIgst", "₹ " + totalInrWithIgst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("inrWordsDisplay", inrWords);
+
+  const inrWordsContainer = document.getElementById("inrWordsContainer");
+  if (inrWordsContainer) {
+    inrWordsContainer.style.display = (currentFormat === 'IGST') ? '' : 'none';
+  }
 
   syncVariable("fxSummaryTaxableVal", "₹ " + taxableValInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("fxSummaryIgstVal", "₹ " + igstAmtInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
@@ -1648,12 +1681,6 @@ function prepareInvoiceSubmission() {
   const cEl = document.getElementById("inputContainer");
   if (cEl && allContainers.length > 0) {
     cEl.value = allContainers.join(', ');
-  }
-
-  const allTrailers = Array.from(new Set(invoiceItems.map(it => (it.trailer_no || '').trim()).filter(Boolean)));
-  const tEl = document.getElementById("inputTrailer");
-  if (tEl && allTrailers.length > 0) {
-    tEl.value = allTrailers.join(', ');
   }
 
   document.getElementById("hiddenItemsJson").value = JSON.stringify(invoiceItems);

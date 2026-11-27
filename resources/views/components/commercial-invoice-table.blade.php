@@ -359,9 +359,11 @@
       <thead>
         <tr style="border-bottom: 1.5px solid #000; background: #f1f5f9; text-align: center; font-size: 10px; font-weight: bold;">
           <th class="p-1" style="border-right: 1px solid #000;">Marks & Nos</th>
-          <th class="p-1" style="border-right: 1px solid #000;">Container No. Trailer</th>
+          <th class="p-1" style="border-right: 1px solid #000;">Container No.</th>
           @if(!$isIgst)
-            <th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Stuff Details / EPC</th>
+            <th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Supplementary Details &amp; EPC</th>
+          @elseif(!empty($editable))
+            <th class="p-1" style="border-right: 1px solid #000; display: none;" id="tableStuffHeader">Supplementary Details &amp; EPC</th>
           @endif
           <th class="p-1" style="border-right: 1px solid #000;">Description of Goods</th>
           <th class="p-1" style="border-right: 1px solid #000;">HSN Code</th>
@@ -377,13 +379,13 @@
         @if(!empty($it['description']) || !empty($it['quantity']) || !empty($it['marks_numbers']))
         <tr class="invoice-item-row" style="border-bottom: 1px solid #000; font-size: 10.5px;">
           <td class="p-1.5 text-center align-top item-marks" style="border-right: 1px solid #000;">
-            <div class="fw-bold">{{ $it['marks_numbers'] ?? '' }}</div>
+            <div class="fw-bold">{{ !empty($it['marks_numbers']) ? $it['marks_numbers'] : (!empty($it['packages']) ? $it['packages'] . ' PKGS' : '') }}</div>
+            @if(!empty($it['marks_numbers']) && !empty($it['packages']))
+              <div class="small text-muted">{{ $it['packages'] }} PKGS</div>
+            @endif
           </td>
           <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
             <div class="fw-bold">{{ $it['container_no'] ?? ($invoice['container_number'] ?? '') }}</div>
-            @if(!empty($it['trailer_no']))
-              <div class="small text-muted">{{ $it['trailer_no'] }}</div>
-            @endif
           </td>
           @if(!$isIgst)
             <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
@@ -462,7 +464,7 @@
 
         <!-- Amount In Words Row -->
         <tr style="border-bottom: 1px solid #000; font-size: 10px;">
-          <td colspan="{{ $colCount }}" class="px-2 py-1 fw-bold" id="amountInWordsCell" style="line-height: 1.35; background: #fff;">
+          <td colspan="{{ $colCount }}" class="px-2 py-1 fw-bold" id="amountInWordsCell" style="line-height: 1.35; padding: 3px 8px !important; height: auto !important; vertical-align: middle; background: #fff;">
             <div>
               <span>Amount In Words (<span class="currency-code">{{ $currCode }}</span>):</span>
               <span class="fw-bold text-uppercase ms-1" id="amountInWordsDisplay" style="font-weight: 800; letter-spacing: 0.02em;">{{ $amountInWords ?? '' }}</span>
@@ -474,7 +476,7 @@
                 $inrWords = $inrTot > 0 ? $calcService->convertInrToWords($inrTot) : '';
               @endphp
               <div id="inrWordsContainer" style="font-size: 9.5px; margin-top: 1px; color: #1e3a8a;">
-                <strong>Amount In Words (INR Total):</strong>
+                <strong>Amount In Words (INR Total Incl. 18% IGST):</strong>
                 <span class="fw-bold text-uppercase ms-1" id="inrWordsDisplay">{{ $inrWords }}</span>
               </div>
             @endif
@@ -502,11 +504,18 @@
         <tr style="border-bottom: 1.5px solid #000; font-size: 9px;" id="schemesSectionRow">
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="schemesCell" style="background: #fff;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              @if(!empty($invoice['drawback_details']))
-                <div><strong>DRAWBACK SCHEME :</strong> <span id="drawbackDetailsDisplay">{{ $invoice['drawback_details'] }}</span></div>
-              @endif
-              @if(!empty($invoice['epcg_details']))
-                <div><strong>UNDER EPCG SCHEME :</strong> <span id="epcgDetailsDisplay">{{ $invoice['epcg_details'] }}</span></div>
+              @if(!empty($invoice['drawback_details']) || !empty($invoice['epcg_details']))
+                @php
+                  $epcgVal = $invoice['epcg_details'] ?? '';
+                  $drawbackVal = $invoice['drawback_details'] ?? '';
+                @endphp
+                <div>
+                  <strong>DRAWBACKS UNDER EPCG :</strong>
+                  <span id="epcgDetailsDisplay">{{ !empty($epcgVal) ? $epcgVal : $drawbackVal }}</span>
+                  @if(!empty($drawbackVal) && !empty($epcgVal) && $drawbackVal !== $epcgVal)
+                    &nbsp;|&nbsp; <strong>DRAWBACK:</strong> <span id="drawbackDetailsDisplay">{{ $drawbackVal }}</span>
+                  @endif
+                </div>
               @endif
               <div><strong>THIRD PARTY DETAILS :</strong> <span class="fw-bold text-uppercase" id="schemePartyNameDisplay">{{ $invoice['scheme_party_name'] ?? ($invoice['supplied_by_name'] ?? ($exporter['name'] ?? 'RELIANCE GRANITO')) }}</span></div>
             </div>

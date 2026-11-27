@@ -67,6 +67,7 @@ class InvoiceCalculationService
             }
         }
 
+        $totalInrWithIgst = $isIgst ? round($taxableValueInr + $igstAmountInr, 2) : $taxableValueInr;
         $amountInWords = $this->convertNumberToWords($roundedAmount, $curr);
 
         return [
@@ -78,6 +79,8 @@ class InvoiceCalculationService
             'igst_rate' => $isIgst ? $igstRate : 0.0,
             'taxable_value_inr' => $taxableValueInr,
             'igst_amount_inr' => $isIgst ? $igstAmountInr : 0.0,
+            'total_inr_with_igst' => $totalInrWithIgst,
+            'total_inr_with_igst_words' => $isIgst ? $this->convertInrToWords(round($totalInrWithIgst)) : '',
             'amount_in_words' => $amountInWords,
         ];
     }

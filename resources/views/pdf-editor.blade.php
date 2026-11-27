@@ -167,6 +167,7 @@
           <span id="fontSizeDisplay" class="fw-semibold text-dark px-1 format-font-val">10pt</span>
           <button class="btn btn-sm btn-light border py-0 px-2" onclick="stepFontSize(1)" title="Increase Size">+</button>
           <button class="btn btn-sm btn-light border py-0 px-2" id="btnBoldToggle" onclick="toggleBold()" title="Toggle Bold"><b>B</b></button>
+          <button class="btn btn-sm btn-light border py-0 px-2" onclick="duplicateSelectedAnnotation()" title="Duplicate Selected Box (Ctrl+D / Ctrl+C, Ctrl+V)"><i class="bi bi-copy me-1"></i>Copy</button>
           <button class="btn btn-sm btn-light border py-0 px-2" onclick="fitSelected()" title="Auto-fit box to text"><i class="bi bi-arrows-angle-expand me-1"></i>Fit Box</button>
           <button class="btn btn-sm btn-success py-0 px-2 fw-semibold ms-1" onclick="deselectAll()" title="Done with this edit"><i class="bi bi-check2 me-1"></i>Done</button>
           <button class="btn btn-sm btn-outline-danger py-0 px-2 ms-1" onclick="deleteSelected()" title="Delete Selected"><i class="bi bi-trash"></i></button>
@@ -1241,6 +1242,46 @@ function closeLiveInput() {
   ui.liveInputActions.style.display = "none";
 }
 
+let copiedAnnotation = null;
+
+function copySelectedAnnotation() {
+  const ann = App.annotations.find(a => a.id === App.selectedId);
+  if (!ann) return;
+  copiedAnnotation = JSON.parse(JSON.stringify(ann));
+  showToast("Box copied to clipboard", "info");
+}
+
+function pasteAnnotation() {
+  if (!copiedAnnotation) return;
+  saveSnapshot();
+  const newAnn = JSON.parse(JSON.stringify(copiedAnnotation));
+  newAnn.id = "ann_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+  newAnn.page = App.currentPage;
+  newAnn.x += 15;
+  newAnn.y += 15;
+  App.annotations.push(newAnn);
+  renderOverlay();
+  selectAnnotation(newAnn.id);
+  saveEdits();
+  showToast("Box duplicated / pasted", "success");
+}
+
+function duplicateSelectedAnnotation() {
+  copySelectedAnnotation();
+  pasteAnnotation();
+}
+
+function sanitizePdfText(text) {
+  if (!text) return "";
+  return text
+    .replace(/₹/g, "Rs. ")
+    .replace(/[–—]/g, "-")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/[\u2022\u25CF]/g, "*")
+    .replace(/[^\x00-\x7F]/g, " ");
+}
+
 function setupKeyboardEvents() {
   window.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
@@ -1255,6 +1296,19 @@ function setupKeyboardEvents() {
       } else if (e.key === "s" || e.key === "S") {
         e.preventDefault();
         downloadPdf();
+      } else if (e.key === "c" || e.key === "C") {
+        if (App.selectedId) {
+          e.preventDefault();
+          copySelectedAnnotation();
+        }
+      } else if (e.key === "v" || e.key === "V") {
+        e.preventDefault();
+        pasteAnnotation();
+      } else if (e.key === "d" || e.key === "D") {
+        if (App.selectedId) {
+          e.preventDefault();
+          duplicateSelectedAnnotation();
+        }
       }
     } else if (e.key === "Delete" || e.key === "Backspace") {
       if (App.selectedId) {
@@ -1523,7 +1577,8 @@ async function downloadPdf() {
 
           lines.forEach((line, lIdx) => {
             const lineY = itemY + itemH - padY - fontSize - (lIdx * lineHeight);
-            pdfPage.drawText(line, {
+            const cleanLine = sanitizePdfText(line);
+            pdfPage.drawText(cleanLine, {
               x: itemX + padX,
               y: Math.max(0, lineY),
               size: fontSize,

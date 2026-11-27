@@ -591,13 +591,11 @@ class InvoiceExportImprovementTest extends TestCase
         $this->assertEquals('TN02BB9434', $invoice->trailer_number);
         $this->assertEquals(2, $invoice->no_of_containers);
 
-        // Verify Commercial Invoice view displays both containers and trailers in their respective rows
+        // Verify Commercial Invoice view displays both containers
         $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('DFSU3044515');
-        $showResponse->assertSee('TN02BB9434');
         $showResponse->assertSee('MSKU9988776');
-        $showResponse->assertSee('GJ03AB1234');
 
         // Verify Packing List view displays both containers and trailers in their respective rows
         $pkgResponse = $this->actingAs($this->user)->get(route('invoices.packing-list', $invoice));

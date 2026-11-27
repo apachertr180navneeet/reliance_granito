@@ -133,8 +133,8 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         // Third Party Details displays Company Name only
         $showResponse->assertSee('THIRD PARTY DETAILS :');
         $showResponse->assertSee('RELIANCE GRANITO WORKS PRIVATE LIMITED');
-        // Stuff Details / EPC column visible
-        $showResponse->assertSee('Stuff Details / EPC');
+        // Supplementary Details & EPC column visible
+        $showResponse->assertSee('Supplementary Details &amp; EPC', false);
         $showResponse->assertSee('FACTORY STUFFED UNDER CUSTOMS SUPERVISION / EPCG-0530009842');
 
         // 5. Test reopen / edit page: ensure values remain available
@@ -204,5 +204,67 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         $showResponse->assertDontSee('<th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Stuff Details / EPC</th>', false);
         // IGST 18% displayed
         $showResponse->assertSee('162,000.00');
+    }
+
+    /**
+     * 4. Test Export Product Line Items: Goods presets, HSN mappings, and INR IGST calculation
+     */
+    public function test_export_product_lines_presets_and_inr_igst(): void
+    {
+        // 1. Verify invoice create page has all preset goods and auto HSN options
+        $createView = $this->actingAs($this->user)->get(route('invoices.create'));
+        $createView->assertStatus(200);
+        $createView->assertSee('Polished Granite Slabs (68022390)');
+        $createView->assertSee('Granite (68022390)');
+        $createView->assertSee('Porcelain Glazed Tiles (69072100)');
+        $createView->assertSee('Tiles (69072100)');
+        $createView->assertSee('Marble (68022190)');
+        $createView->assertSee('Marble Tiles (68022190)');
+
+        // 2. Test INR Invoice with 18% IGST
+        $items = [
+            [
+                'item_no' => 1,
+                'packages' => 120,
+                'container_no' => 'INRU1234567',
+                'description' => 'MARBLE TILES',
+                'hsn_code' => '68022190',
+                'quantity' => 500.000,
+                'rate' => 200.000,
+                'amount' => 100000.00,
+            ],
+        ];
+
+        $postData = [
+            'invoice_number' => 'RG-INR-IGST-2026',
+            'invoice_date' => '27.11.2026',
+            'invoice_format' => 'IGST',
+            'delivery_term' => 'FOB',
+            'currency' => 'INR',
+            'exchange_rate' => 1.00,
+            'igst_rate' => 18.00,
+            'consignee_mode' => 'consigner',
+            'consigner_id' => $this->consignee->id,
+            'consignee_name' => $this->consignee->name,
+            'container_number' => 'INRU1234567',
+            'items_json' => json_encode($items),
+        ];
+
+        $storeResponse = $this->actingAs($this->user)->post(route('invoices.store'), $postData);
+        $storeResponse->assertSessionHasNoErrors();
+
+        $invoice = Invoice::where('invoice_number', 'RG-INR-IGST-2026')->firstOrFail();
+
+        // 100,000 + 18% IGST (18,000) = 118,000 Total INR
+        $this->assertEquals(100000.00, $invoice->taxable_value_inr);
+        $this->assertEquals(18000.00, $invoice->igst_amount_inr);
+        $this->assertStringContainsString('ONE LAKH RUPEES ONLY', $invoice->amount_in_words);
+
+        $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('118,000.00');
+        $showResponse->assertSee('ONE LAKH EIGHTEEN THOUSAND RUPEES ONLY');
+        // Check packages displayed in Marks & Nos
+        $showResponse->assertSee('120 PKGS');
     }
 }
