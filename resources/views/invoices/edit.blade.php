@@ -352,20 +352,6 @@
                       <label class="form-label small fw-semibold text-muted mb-0.5">Notify Party {{ $i + 1 }} Name</label>
                       <input type="text" class="form-control form-control-sm font-monospace" placeholder="Company Name" id="np_name_{{ $i }}" value="{{ $np['name'] ?? '' }}" oninput="updateNotifyParty({{ $i }}, 'name', this.value)">
                     </div>
-                    <div class="mb-2">
-                      <label class="form-label small fw-semibold text-muted mb-0.5">Address</label>
-                      <textarea class="form-control form-control-sm" rows="2" placeholder="Full Address" id="np_address_{{ $i }}" oninput="updateNotifyParty({{ $i }}, 'address', this.value)">{{ $np['address'] ?? '' }}</textarea>
-                    </div>
-                    <div class="row g-2 mb-1">
-                      <div class="col-6">
-                        <label class="form-label small fw-semibold text-muted mb-0.5">Tax Code</label>
-                        <input type="text" class="form-control form-control-sm font-monospace" placeholder="Tax / Reg" id="np_tax_{{ $i }}" value="{{ $np['tax'] ?? '' }}" oninput="updateNotifyParty({{ $i }}, 'tax', this.value)">
-                      </div>
-                      <div class="col-6">
-                        <label class="form-label small fw-semibold text-muted mb-0.5">Phone</label>
-                        <input type="text" class="form-control form-control-sm font-monospace" placeholder="Phone" id="np_phone_{{ $i }}" value="{{ $np['phone'] ?? '' }}" oninput="updateNotifyParty({{ $i }}, 'phone', this.value)">
-                      </div>
-                    </div>
                   </div>
                   @endfor
                 </div>
