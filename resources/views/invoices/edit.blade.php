@@ -546,6 +546,14 @@
                 <span class="small fw-semibold text-muted">Total Amount (<span class="currency-code">{{ $invoice['currency'] ?? 'USD' }}</span>):</span>
                 <span class="fw-bold font-monospace fs-6 text-primary" id="summaryTotalAmount">{{ ($invoice['currency'] ?? 'USD') === 'USD' ? '$' : '₹' }}{{ number_format($totalAmount, 2) }}</span>
               </div>
+              <div class="d-flex align-items-center justify-content-between mb-1.5">
+                <span class="small fw-semibold text-muted">Round Off (<span class="currency-code">{{ $invoice['currency'] ?? 'USD' }}</span>):</span>
+                @php
+                  $editRoundOffDiff = round($roundedAmount - $totalAmount, 2);
+                  $editRoundOffSign = $editRoundOffDiff > 0 ? '+' : ($editRoundOffDiff < 0 ? '-' : '');
+                @endphp
+                <span class="fw-bold font-monospace text-secondary" id="summaryRoundOff">{{ $editRoundOffSign }}{{ ($invoice['currency'] ?? 'USD') === 'USD' ? '$' : '₹' }}{{ number_format(abs($editRoundOffDiff), 2) }}</span>
+              </div>
               <div class="d-flex align-items-center justify-content-between">
                 <span class="small fw-semibold text-muted">Rounded to (<span class="currency-code">{{ $invoice['currency'] ?? 'USD' }}</span>):</span>
                 <span class="fw-black font-monospace text-success fs-6" id="summaryRoundedAmount">{{ ($invoice['currency'] ?? 'USD') === 'USD' ? '$' : '₹' }}{{ number_format($roundedAmount, 2) }}</span>
@@ -606,7 +614,15 @@
         <!-- Floating / Sticky Action Footer in Left Sidebar -->
         <div class="sticky-action-bar p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex align-items-center justify-content-between gap-2">
           <div>
-            <div class="small text-muted fw-semibold" style="font-size: 0.75rem;">LIVE INVOICE TOTAL</div>
+            <div class="d-flex align-items-center gap-2 mb-0.5">
+              <span class="small text-muted fw-semibold" style="font-size: 0.75rem;">LIVE INVOICE TOTAL</span>
+              <select name="round_off_mode" id="selectRoundOffMode" class="form-select form-select-sm py-0 px-2" style="width: auto; font-size: 0.72rem;" onchange="recalculateAll()" title="Round Off Method">
+                <option value="nearest" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'nearest' ? 'selected' : '' }}>Nearest</option>
+                <option value="up" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'up' ? 'selected' : '' }}>Round Up</option>
+                <option value="down" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'down' ? 'selected' : '' }}>Round Down</option>
+                <option value="none" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'none' ? 'selected' : '' }}>Exact (No Round)</option>
+              </select>
+            </div>
             <div class="fw-black font-monospace text-primary fs-5" id="stickyTotalAmount">{{ ($invoice['currency'] ?? 'USD') === 'USD' ? '$' : '₹' }}{{ number_format($roundedAmount, 2) }}</div>
           </div>
           <button type="submit" class="btn btn-primary py-2 px-3 fw-semibold shadow-sm d-flex align-items-center gap-2">
@@ -1566,8 +1582,9 @@ function renderItemsTable() {
   }).join("");
 
   totalAmt = Number(totalAmt.toFixed(2));
-  const rounded = Math.round(totalAmt);
-  const words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
+  const roundOffMode = document.getElementById("selectRoundOffMode")?.value || 'nearest';
+  const rounded = applyRoundOff(totalAmt, roundOffMode);
+  let words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
 
   // Synchronize colspans for summary rows based on format
   const colCount = (currentFormat === 'IGST') ? 7 : 8;
@@ -1576,6 +1593,8 @@ function renderItemsTable() {
   
   const originCell = document.getElementById("originClauseCell");
   if (originCell) originCell.colSpan = originColspan;
+  const roundOffSpacerCell = document.getElementById("roundOffSpacerCell");
+  if (roundOffSpacerCell) roundOffSpacerCell.colSpan = originColspan;
   const sqmtCell = document.getElementById("totalSqmtCell");
   if (sqmtCell) sqmtCell.colSpan = totalSqmtColspan;
   const igstBreakdownOriginCell = document.getElementById("igstBreakdownOriginCell");
@@ -1597,18 +1616,26 @@ function renderItemsTable() {
   }
 
   // Update Table Display Elements
+  const roundOffDiff = Number((rounded - totalAmt).toFixed(2));
+  const roundOffSign = roundOffDiff > 0 ? '+' : (roundOffDiff < 0 ? '-' : '');
+  const roundOffDisplayText = roundOffSign + sym + " " + Math.abs(roundOffDiff).toFixed(2);
+  const roundOffSummaryText = roundOffSign + sym + Math.abs(roundOffDiff).toFixed(2);
+
   syncVariable("totalQuantityDisplay", totalQty > 0 ? totalQty.toFixed(3) : "0.000");
   syncVariable("totalAmountDisplay", sym + " " + totalAmt.toFixed(2));
+  syncVariable("roundOffDisplay", roundOffDisplayText);
   syncVariable("roundedAmountDisplay", sym + " " + rounded.toFixed(2));
   syncVariable("amountInWordsDisplay", words);
 
   // Update Summary Card & Sticky Total
   const sQty = document.getElementById("summaryTotalQty");
   const sAmt = document.getElementById("summaryTotalAmount");
+  const sRoundOff = document.getElementById("summaryRoundOff");
   const sRnd = document.getElementById("summaryRoundedAmount");
   const stickyAmt = document.getElementById("stickyTotalAmount");
   if (sQty) sQty.textContent = totalQty > 0 ? totalQty.toFixed(3) : "0.000";
   if (sAmt) sAmt.textContent = sym + totalAmt.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  if (sRoundOff) sRoundOff.textContent = roundOffSummaryText;
   if (sRnd) sRnd.textContent = sym + rounded.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   if (stickyAmt) stickyAmt.textContent = sym + rounded.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 
@@ -1631,6 +1658,13 @@ function renderItemsTable() {
   document.getElementById("hiddenIgstAmountInr").value = igstAmtInr;
 }
 
+function applyRoundOff(amount, mode) {
+  if (mode === 'up') return Math.ceil(amount);
+  if (mode === 'down') return Math.floor(amount);
+  if (mode === 'none') return Number(amount.toFixed(2));
+  return Math.round(amount);
+}
+
 function prepareInvoiceSubmission() {
   let totalQty = 0;
   let totalAmt = 0;
@@ -1643,7 +1677,9 @@ function prepareInvoiceSubmission() {
     totalAmt += amt;
   });
 
-  const rounded = Math.round(totalAmt);
+  totalAmt = Number(totalAmt.toFixed(2));
+  const roundOffMode = document.getElementById("selectRoundOffMode")?.value || 'nearest';
+  const rounded = applyRoundOff(totalAmt, roundOffMode);
   const words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
 
   const allContainers = Array.from(new Set(invoiceItems.map(it => (it.container_no || '').trim()).filter(Boolean)));

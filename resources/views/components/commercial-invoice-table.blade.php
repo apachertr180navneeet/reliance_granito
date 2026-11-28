@@ -428,6 +428,21 @@
           </td>
         </tr>
 
+        @php
+          $roundOffDiff = round($roundedAmount - $totalAmount, 2);
+          $roundOffSign = $roundOffDiff > 0 ? '+' : ($roundOffDiff < 0 ? '-' : '');
+        @endphp
+        <!-- Round Off Row -->
+        <tr style="border-bottom: 1px solid #000; font-size: 10.5px; background: #fff;">
+          <td colspan="{{ $originColspan }}" class="p-1.5" id="roundOffSpacerCell" style="border-right: 1px solid #000;"></td>
+          <td colspan="2" class="p-1.5 text-end fw-bold" style="border-right: 1px solid #000;">
+            Round Off:
+          </td>
+          <td class="p-1.5 text-end font-monospace" id="roundOffDisplay">
+            {{ $roundOffSign }}{{ $currSymbol }} {{ number_format(abs($roundOffDiff), 2) }}
+          </td>
+        </tr>
+
         <!-- Total SQMT & Rounded Total Row -->
         <tr style="border-bottom: 1.5px solid #000; font-size: 11px; background: #fafafa;">
           <td colspan="{{ $totalSqmtColspan }}" class="p-1.5 text-end fw-bold" id="totalSqmtCell" style="border-right: 1px solid #000;">

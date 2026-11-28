@@ -241,6 +241,7 @@ class InvoiceController extends Controller
             'scheme_party_name' => ['nullable', 'string', 'max:255'],
             'containers_json' => ['nullable', 'string'],
             'packing_list_details' => ['nullable', 'string'],
+            'round_off_mode' => ['nullable', 'in:nearest,up,down,none'],
         ]);
 
         $targetConsigneeId = $validated['consignee_id'] ?? ($validated['consigner_id'] ?? null);
@@ -279,7 +280,8 @@ class InvoiceController extends Controller
             $validated['invoice_format'],
             $validated['currency'],
             ! empty($validated['exchange_rate']) ? (float) $validated['exchange_rate'] : null,
-            ! empty($validated['igst_rate']) ? (float) $validated['igst_rate'] : 18.00
+            ! empty($validated['igst_rate']) ? (float) $validated['igst_rate'] : 18.00,
+            $validated['round_off_mode'] ?? 'nearest'
         );
 
         $consigneeName = ($validated['consignee_mode'] ?? 'consigner') === 'to_the_order'
@@ -363,6 +365,7 @@ class InvoiceController extends Controller
                 'total_quantity' => $calc['total_quantity'],
                 'total_amount' => $calc['total_amount'],
                 'rounded_amount' => $calc['rounded_amount'],
+                'round_off_mode' => $validated['round_off_mode'] ?? 'nearest',
                 'amount_in_words' => $calc['amount_in_words'],
                 'status' => 'Active',
             ]);
@@ -428,6 +431,7 @@ class InvoiceController extends Controller
             'epcg_details' => $invoice->epcg_details,
             'scheme_party_name' => $invoice->scheme_party_name,
             'containers_json' => $invoice->containers_json,
+            'round_off_mode' => $invoice->round_off_mode ?? 'nearest',
         ], $invoice->shipping_logistics ?? []);
 
         $items = $invoice->items ?? [];
@@ -531,6 +535,7 @@ class InvoiceController extends Controller
             'epcg_details' => $invoice->epcg_details,
             'scheme_party_name' => $invoice->scheme_party_name,
             'containers_json' => $invoice->containers_json,
+            'round_off_mode' => $invoice->round_off_mode ?? 'nearest',
         ], $invoice->shipping_logistics ?? []);
 
         $items = $invoice->items ?? [];
@@ -635,6 +640,7 @@ class InvoiceController extends Controller
             'scheme_party_name' => ['nullable', 'string', 'max:255'],
             'containers_json' => ['nullable', 'string'],
             'packing_list_details' => ['nullable', 'string'],
+            'round_off_mode' => ['nullable', 'in:nearest,up,down,none'],
             'status' => ['nullable', 'string'],
         ]);
 
@@ -672,7 +678,8 @@ class InvoiceController extends Controller
             $validated['invoice_format'],
             $validated['currency'],
             ! empty($validated['exchange_rate']) ? (float) $validated['exchange_rate'] : null,
-            ! empty($validated['igst_rate']) ? (float) $validated['igst_rate'] : 18.00
+            ! empty($validated['igst_rate']) ? (float) $validated['igst_rate'] : 18.00,
+            $validated['round_off_mode'] ?? 'nearest'
         );
 
         $consigneeName = ($validated['consignee_mode'] ?? 'consigner') === 'to_the_order'
@@ -756,6 +763,7 @@ class InvoiceController extends Controller
                 'total_quantity' => $calc['total_quantity'],
                 'total_amount' => $calc['total_amount'],
                 'rounded_amount' => $calc['rounded_amount'],
+                'round_off_mode' => $validated['round_off_mode'] ?? 'nearest',
                 'amount_in_words' => $calc['amount_in_words'],
                 'status' => $validated['status'] ?? $invoice->status,
             ]);

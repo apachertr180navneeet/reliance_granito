@@ -26,7 +26,8 @@ class InvoiceCalculationService
         string $format = 'LUT',
         string $currency = 'USD',
         ?float $exchangeRate = null,
-        float $igstRate = 18.00
+        float $igstRate = 18.00,
+        string $roundOffMode = 'nearest'
     ): array {
         $totalQuantity = 0.0;
         $totalAmount = 0.0;
@@ -43,7 +44,12 @@ class InvoiceCalculationService
         }
 
         $totalAmount = round($totalAmount, 2);
-        $roundedAmount = round($totalAmount);
+        $roundedAmount = match (strtolower($roundOffMode)) {
+            'up' => (float) ceil($totalAmount),
+            'down' => (float) floor($totalAmount),
+            'none' => $totalAmount,
+            default => (float) round($totalAmount),
+        };
 
         $isIgst = strtoupper($format) === 'IGST';
         $curr = strtoupper($currency);

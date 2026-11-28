@@ -59,6 +59,7 @@ class Invoice extends Model
         'total_quantity',
         'total_amount',
         'rounded_amount',
+        'round_off_mode',
         'amount_in_words',
         'currency',
         'exchange_rate',
