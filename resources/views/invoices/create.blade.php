@@ -949,33 +949,8 @@ function onFormatChange(fmt) {
 
   const lutField = document.getElementById("lutRuleFormGroup");
   if (lutField) lutField.style.display = (fmt === "IGST") ? "none" : "";
-  const tableStuffHdr = document.getElementById("tableStuffHeader");
-  if (tableStuffHdr) tableStuffHdr.style.display = (fmt === "IGST") ? "none" : "";
-  const colgroup = document.getElementById("tableColgroup");
-  if (colgroup) {
-    if (fmt === "IGST") {
-      colgroup.innerHTML = `
-        <col style="width: 9%;">
-        <col style="width: 14%;">
-        <col style="width: 32%;">
-        <col style="width: 10%;">
-        <col style="width: 11%;">
-        <col style="width: 10%;">
-        <col style="width: 14%;">
-      `;
-    } else {
-      colgroup.innerHTML = `
-        <col style="width: 8%;">
-        <col style="width: 13%;">
-        <col style="width: 12%;" id="colStuff">
-        <col style="width: 26%;">
-        <col style="width: 9%;">
-        <col style="width: 10%;">
-        <col style="width: 10%;">
-        <col style="width: 12%;">
-      `;
-    }
-  }
+  const suppRow = document.getElementById("supplementaryEpcRow");
+  if (suppRow && fmt === "IGST") suppRow.style.display = "none";
   document.querySelectorAll(".item-stuff-group").forEach(el => {
     el.style.display = (fmt === "IGST") ? "none" : "";
   });
@@ -1558,11 +1533,6 @@ function renderItemsTable() {
         <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
           <div class="fw-bold">${escapeHtml(item.container_no || '')}</div>
         </td>
-        ${currentFormat !== 'IGST' ? `
-          <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
-            ${escapeHtml(item.stuff_details || item.epc_details || '-')}
-          </td>
-        ` : ''}
         <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
           <div class="fw-bold text-uppercase">${formattedDesc}</div>
         </td>
@@ -1588,9 +1558,22 @@ function renderItemsTable() {
   let words = rounded > 0 ? convertNumberToWords(rounded, currentCurrency) : '';
 
   // Synchronize colspans for summary rows based on format
-  const colCount = (currentFormat === 'IGST') ? 7 : 8;
-  const originColspan = (currentFormat === 'IGST') ? 4 : 5;
-  const totalSqmtColspan = (currentFormat === 'IGST') ? 3 : 4;
+  const colCount = 7;
+  const originColspan = 4;
+  const totalSqmtColspan = 3;
+
+  const suppDetailsList = Array.from(new Set(
+    invoiceItems
+      .map(it => String(it.stuff_details || it.epc_details || '').trim())
+      .filter(val => val !== '' && val !== '-')
+  ));
+  const suppText = suppDetailsList.join(' | ');
+  const suppRow = document.getElementById("supplementaryEpcRow");
+  const suppDisplay = document.getElementById("supplementaryEpcDisplay");
+  if (suppDisplay) suppDisplay.textContent = suppText;
+  if (suppRow) {
+    suppRow.style.display = (currentFormat !== 'IGST' && suppText !== '') ? '' : 'none';
+  }
   
   const originCell = document.getElementById("originClauseCell");
   if (originCell) originCell.colSpan = originColspan;

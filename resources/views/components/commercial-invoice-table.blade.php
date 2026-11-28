@@ -331,40 +331,24 @@
 
     <!-- Goods Table Column Headers & Dedicated Tbody -->
     @php
-      $colCount = $isIgst ? 7 : 8;
-      $originColspan = $isIgst ? 4 : 5;
-      $totalSqmtColspan = $isIgst ? 3 : 4;
+      $colCount = 7;
+      $originColspan = 4;
+      $totalSqmtColspan = 3;
     @endphp
     <table class="table-invoice-items w-100" style="border-collapse: collapse; table-layout: fixed; font-size: 10.5px; width: 100%;">
       <colgroup id="tableColgroup">
-        @if(!$isIgst)
-          <col style="width: 8%;">
-          <col style="width: 13%;">
-          <col style="width: 12%;" id="colStuff">
-          <col style="width: 26%;">
-          <col style="width: 9%;">
-          <col style="width: 10%;">
-          <col style="width: 10%;">
-          <col style="width: 12%;">
-        @else
-          <col style="width: 9%;">
-          <col style="width: 14%;">
-          <col style="width: 32%;">
-          <col style="width: 10%;">
-          <col style="width: 11%;">
-          <col style="width: 10%;">
-          <col style="width: 14%;">
-        @endif
+        <col style="width: 9%;">
+        <col style="width: 14%;">
+        <col style="width: 32%;">
+        <col style="width: 10%;">
+        <col style="width: 11%;">
+        <col style="width: 10%;">
+        <col style="width: 14%;">
       </colgroup>
       <thead>
         <tr style="border-bottom: 1.5px solid #000; background: #f1f5f9; text-align: center; font-size: 10px; font-weight: bold;">
           <th class="p-1" style="border-right: 1px solid #000;">Marks & Nos</th>
           <th class="p-1" style="border-right: 1px solid #000;">Container No.</th>
-          @if(!$isIgst)
-            <th class="p-1" style="border-right: 1px solid #000;" id="tableStuffHeader">Supplementary Details &amp; EPC</th>
-          @elseif(!empty($editable))
-            <th class="p-1" style="border-right: 1px solid #000; display: none;" id="tableStuffHeader">Supplementary Details &amp; EPC</th>
-          @endif
           <th class="p-1" style="border-right: 1px solid #000;">Description of Goods</th>
           <th class="p-1" style="border-right: 1px solid #000;">HSN Code</th>
           <th class="p-1" style="border-right: 1px solid #000;">Quantity<br>(SQM.)</th>
@@ -387,11 +371,6 @@
           <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
             <div class="fw-bold">{{ $it['container_no'] ?? ($invoice['container_number'] ?? '') }}</div>
           </td>
-          @if(!$isIgst)
-            <td class="p-1.5 text-center align-top font-monospace item-stuff" style="border-right: 1px solid #000;">
-              {{ $it['stuff_details'] ?? ($it['epc_details'] ?? ($invoice['epcg_details'] ?? '-')) }}
-            </td>
-          @endif
           <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
             <div class="fw-bold text-uppercase">{!! nl2br(e($it['description'] ?? '')) !!}</div>
           </td>
@@ -542,6 +521,24 @@
             </div>
           </td>
         </tr>
+        @php
+          $epcgItems = collect($items)
+            ->map(fn ($it) => trim((string) ($it['stuff_details'] ?? ($it['epc_details'] ?? ''))))
+            ->filter(fn ($val) => $val !== '' && $val !== '-')
+            ->unique()
+            ->values();
+          $supplementaryEpcgText = $epcgItems->isNotEmpty() ? $epcgItems->implode(' | ') : '';
+        @endphp
+        @if(!$isIgst && (!empty($supplementaryEpcgText) || !empty($editable)))
+        <tr style="border-bottom: 1.5px solid #000; font-size: 9px; {{ empty($supplementaryEpcgText) ? 'display: none;' : '' }}" id="supplementaryEpcRow">
+          <td colspan="{{ $colCount }}" class="px-2 py-1" id="supplementaryEpcCell" style="background: #fafafa;">
+            <div>
+              <strong>Supplementary Details &amp; EPC :</strong>
+              <span class="fw-bold" id="supplementaryEpcDisplay">{{ $supplementaryEpcgText }}</span>
+            </div>
+          </td>
+        </tr>
+        @endif
       </tbody>
     </table>
 
