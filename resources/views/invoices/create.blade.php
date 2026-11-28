@@ -519,7 +519,7 @@
             <div class="row g-2 mb-1">
               <div class="col-6">
                 <label class="form-label small fw-semibold text-muted mb-0.5" title="ISO Certification Details">ISO Certification</label>
-                <input type="text" name="iso_certification" id="inputIsoCert" class="form-control form-control-sm font-monospace" value="{{ $invoice['iso_certification'] ?? '' }}" oninput="syncVariable('isoCertDisplay', this.value)" placeholder="e.g. ISO 9001:2015">
+                <input type="text" name="iso_certification" id="inputIsoCert" class="form-control form-control-sm font-monospace" value="{{ !empty($invoice['iso_certification']) ? $invoice['iso_certification'] : 'ISO 9001:2015 ICI/9534879/24' }}" oninput="syncVariable('isoCertDisplay', this.value)" placeholder="e.g. ISO 9001:2015">
               </div>
               <div class="col-6" id="lutRuleFormGroup" style="{{ ($invoice['invoice_format'] ?? 'LUT') === 'IGST' ? 'display: none;' : '' }}">
                 <label class="form-label small fw-semibold text-muted mb-0.5">LUT / Export Rule</label>

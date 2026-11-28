@@ -96,7 +96,7 @@ class InvoiceController extends Controller
             'package_type' => $request->query('package_type', 'Wooden Bundles / Pallets'),
             'region' => $request->query('region', ($selectedConsigner?->region ?: 'Gujarat')),
             'lut_no' => $request->query('lut_no', ''),
-            'iso_certification' => $request->query('iso_certification', ''),
+            'iso_certification' => $request->query('iso_certification', 'ISO 9001:2015 ICI/9534879/24'),
             'container_number' => $request->query('container', ''),
             'trailer_number' => $request->query('trailer', ''),
             'buyer_po' => $request->query('buyer_po', ''),

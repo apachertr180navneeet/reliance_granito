@@ -687,7 +687,7 @@ class InvoiceExportImprovementTest extends TestCase
         $response->assertSee('name="no_of_containers" id="inputNoOfContainers" class="form-control form-control-sm font-monospace fw-bold" value=""', false);
         $response->assertSee('name="gross_weight" id="inputGrossWeight" class="form-control form-control-sm font-monospace fw-bold" value=""', false);
         $response->assertSee('name="net_weight" id="inputNetWeight" class="form-control form-control-sm font-monospace fw-bold" value=""', false);
-        $response->assertSee('name="iso_certification" id="inputIsoCert" class="form-control form-control-sm font-monospace" value=""', false);
+        $response->assertSee('name="iso_certification" id="inputIsoCert" class="form-control form-control-sm font-monospace" value="ISO 9001:2015 ICI/9534879/24"', false);
         $response->assertSee('name="lut_no" id="inputLutRule" class="form-control form-control-sm font-monospace" value=""', false);
 
         // Initial items Marks & Pkgs and HSN Code are blank
