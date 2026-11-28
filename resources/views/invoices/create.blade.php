@@ -554,47 +554,35 @@
           </div>
         </div>
 
-        <!-- 6. Manufactured / Supplied By & Export Schemes -->
-        <div class="card border-0 shadow-sm mb-3 form-section-card" id="sec-schemes" style="border-radius: 12px; border: 1px solid #E2E8F0;">
+        <!-- 6. Manufactured / Supplied By -->
+        <div class="card border-0 shadow-sm mb-3 form-section-card" id="sec-supplied-by" style="border-radius: 12px; border: 1px solid #E2E8F0;">
           <div class="card-header bg-white py-2.5 px-3 d-flex align-items-center justify-content-between border-bottom">
             <div class="fw-bold text-dark d-flex align-items-center gap-2">
               <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">6</span>
-              <i class="bi bi-file-earmark-check text-primary"></i>
-              <span>Manufactured / Supplied By &amp; Export Schemes</span>
+              <i class="bi bi-building text-primary"></i>
+              <span>Manufactured / Supplied By</span>
             </div>
             <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Statutory Particulars</span>
           </div>
           <div class="card-body p-3">
-            
-            <div class="row g-2 mb-2">
-              <div class="col-md-5">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Manufactured / Supplied By (Party)</label>
-                <input type="text" name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm text-uppercase" value="{{ $invoice['supplied_by_name'] ?? 'RELIANCE GRANITO' }}" oninput="syncVariable('suppliedByNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">GST Number</label>
-                <input type="text" name="supplied_by_gstin" id="inputSuppliedByGstin" class="form-control form-control-sm font-monospace text-uppercase" value="{{ $invoice['supplied_by_gstin'] ?? ($exporter['gstin'] ?? '') }}" oninput="syncVariable('suppliedByGstinDisplay', this.value)" placeholder="e.g. 08ABEFR3842G1Z5">
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Supplier Inv No</label>
-                <input type="text" name="supplied_by_invoice_no" id="inputSuppliedByInvoiceNo" class="form-control form-control-sm font-monospace" value="{{ $invoice['supplied_by_invoice_no'] ?? '' }}" oninput="syncVariable('suppliedByInvoiceNoDisplay', this.value)" placeholder="e.g. RG-26-001">
-              </div>
+            <div>
+              <label class="form-label small fw-semibold text-muted mb-0.5">Manufactured / Supplied By Details</label>
+              <textarea name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('suppliedByNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO&#10;GSTIN: 08ABEFR3842G1Z5 | INV NO: RG-26-001">{{ $invoice['supplied_by_name'] ?? 'RELIANCE GRANITO' }}</textarea>
             </div>
+          </div>
+        </div>
 
-            <div class="row g-2 mb-2.5">
-              <div class="col-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">CGST Amount</label>
-                <input type="text" name="supplied_by_cgst" id="inputSuppliedByCgst" class="form-control form-control-sm font-monospace" value="{{ $invoice['supplied_by_cgst'] ?? '0.00' }}" oninput="syncVariable('suppliedByCgstDisplay', this.value)" placeholder="0.00">
-              </div>
-              <div class="col-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">SGST Amount</label>
-                <input type="text" name="supplied_by_sgst" id="inputSuppliedBySgst" class="form-control form-control-sm font-monospace" value="{{ $invoice['supplied_by_sgst'] ?? '0.00' }}" oninput="syncVariable('suppliedBySgstDisplay', this.value)" placeholder="0.00">
-              </div>
-              <div class="col-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">IGST Amount</label>
-                <input type="text" name="supplied_by_igst" id="inputSuppliedByIgst" class="form-control form-control-sm font-monospace" value="{{ $invoice['supplied_by_igst'] ?? '0.00' }}" oninput="syncVariable('suppliedByIgstDisplay', this.value)" placeholder="0.00">
-              </div>
+        <!-- 7. Export Schemes -->
+        <div class="card border-0 shadow-sm mb-3 form-section-card" id="sec-schemes" style="border-radius: 12px; border: 1px solid #E2E8F0;">
+          <div class="card-header bg-white py-2.5 px-3 d-flex align-items-center justify-content-between border-bottom">
+            <div class="fw-bold text-dark d-flex align-items-center gap-2">
+              <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">7</span>
+              <i class="bi bi-file-earmark-check text-primary"></i>
+              <span>DRAWBACK & UNDER EPCG SCHEME</span>
             </div>
+            <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Statutory Particulars</span>
+          </div>
+          <div class="card-body p-3">
 
             <div class="row g-2">
               <div class="col-md-4">

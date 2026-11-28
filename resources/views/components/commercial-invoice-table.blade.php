@@ -489,15 +489,21 @@
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
                 <strong>MANUFACTURED / SUPPLIED BY :</strong>
-                <span class="fw-bold text-uppercase" id="suppliedByNameDisplay">{{ $invoice['supplied_by_name'] ?? ($consigner?->name ?? 'RELIANCE GRANITO') }}</span>
-                &nbsp;|&nbsp; <strong>GSTIN :</strong> <span class="font-monospace fw-bold" id="suppliedByGstinDisplay">{{ $invoice['supplied_by_gstin'] ?? ($exporter['gstin'] ?? '') }}</span>
-                &nbsp;|&nbsp; <strong>INV NO :</strong> <span class="font-monospace fw-bold" id="suppliedByInvoiceNoDisplay">{{ $invoice['supplied_by_invoice_no'] ?? ($invoice['invoice_number'] ?? '') }}</span>
+                <span class="fw-bold" id="suppliedByNameDisplay" style="white-space: pre-line;">{{ $invoice['supplied_by_name'] ?? ($consigner?->name ?? 'RELIANCE GRANITO') }}</span>
+                @if(!empty($invoice['supplied_by_gstin']))
+                  &nbsp;|&nbsp; <strong>GSTIN :</strong> <span class="font-monospace fw-bold" id="suppliedByGstinDisplay">{{ $invoice['supplied_by_gstin'] }}</span>
+                @endif
+                @if(!empty($invoice['supplied_by_invoice_no']))
+                  &nbsp;|&nbsp; <strong>INV NO :</strong> <span class="font-monospace fw-bold" id="suppliedByInvoiceNoDisplay">{{ $invoice['supplied_by_invoice_no'] }}</span>
+                @endif
               </div>
-              <div class="d-flex gap-2 font-monospace">
-                <span><strong>CGST:</strong> <span id="suppliedByCgstDisplay">{{ $invoice['supplied_by_cgst'] ?? '0.00' }}</span></span>
-                <span><strong>SGST:</strong> <span id="suppliedBySgstDisplay">{{ $invoice['supplied_by_sgst'] ?? '0.00' }}</span></span>
-                <span><strong>IGST:</strong> <span id="suppliedByIgstDisplay">{{ $invoice['supplied_by_igst'] ?? ($isIgst ? number_format($invoice['igst_amount_inr'] ?? 0, 2) : '0.00') }}</span></span>
-              </div>
+              @if(!empty($invoice['supplied_by_cgst']) || !empty($invoice['supplied_by_sgst']) || !empty($invoice['supplied_by_igst']))
+                <div class="d-flex gap-2 font-monospace">
+                  <span><strong>CGST:</strong> <span id="suppliedByCgstDisplay">{{ $invoice['supplied_by_cgst'] ?? '0.00' }}</span></span>
+                  <span><strong>SGST:</strong> <span id="suppliedBySgstDisplay">{{ $invoice['supplied_by_sgst'] ?? '0.00' }}</span></span>
+                  <span><strong>IGST:</strong> <span id="suppliedByIgstDisplay">{{ $invoice['supplied_by_igst'] ?? '0.00' }}</span></span>
+                </div>
+              @endif
             </div>
           </td>
         </tr>
