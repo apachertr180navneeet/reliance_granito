@@ -268,7 +268,7 @@
           <th class="p-1" style="border-right: 1px solid #000;">Trailer No.</th>
           <th class="p-1" style="border-right: 1px solid #000;">Description of Goods</th>
           <th class="p-1" style="border-right: 1px solid #000;">HSN Code</th>
-          <th class="p-1" style="border-right: 1px solid #000;">No. of Pkgs / Pieces</th>
+          <th class="p-1" style="border-right: 1px solid #000;">No. of Pieces</th>
           <th class="p-1" style="border-right: 1px solid #000;">Quantity<br>(SQM.)</th>
           <th class="p-1">Weights (KGS)<br>Net / Gross</th>
         </tr>

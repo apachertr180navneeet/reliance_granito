@@ -523,7 +523,7 @@
             <div class="fw-bold text-dark d-flex align-items-center gap-2">
               <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">5</span>
               <i class="bi bi-box-seam text-primary"></i>
-              <span>Export Product Line Items (<span id="itemsCountBadge">{{ count($items) }}</span>)</span>
+              <span>MANUFACTURED/SUPPLIED BY. (<span id="itemsCountBadge">{{ count($items) }}</span>)</span>
             </div>
             <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 py-1 px-2.5 shadow-sm fw-semibold" onclick="addNewItem()">
               <i class="bi bi-plus-lg"></i>
@@ -569,7 +569,7 @@
             <div class="fw-bold text-dark d-flex align-items-center gap-2">
               <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">6</span>
               <i class="bi bi-building text-primary"></i>
-              <span>Manufactured / Supplied By</span>
+              <span>DRAWBACK &amp; UNDER EPCG SCHEME.</span>
             </div>
             <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Statutory Particulars</span>
           </div>
@@ -614,15 +614,7 @@
         <!-- Floating / Sticky Action Footer in Left Sidebar -->
         <div class="sticky-action-bar p-3 bg-white border rounded-3 shadow-sm mb-4 d-flex align-items-center justify-content-between gap-2">
           <div>
-            <div class="d-flex align-items-center gap-2 mb-0.5">
-              <span class="small text-muted fw-semibold" style="font-size: 0.75rem;">LIVE INVOICE TOTAL</span>
-              <select name="round_off_mode" id="selectRoundOffMode" class="form-select form-select-sm py-0 px-2" style="width: auto; font-size: 0.72rem;" onchange="recalculateAll()" title="Round Off Method">
-                <option value="nearest" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'nearest' ? 'selected' : '' }}>Nearest</option>
-                <option value="up" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'up' ? 'selected' : '' }}>Round Up</option>
-                <option value="down" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'down' ? 'selected' : '' }}>Round Down</option>
-                <option value="none" {{ ($invoice['round_off_mode'] ?? 'nearest') === 'none' ? 'selected' : '' }}>Exact (No Round)</option>
-              </select>
-            </div>
+            <div class="small text-muted fw-semibold" style="font-size: 0.75rem;">LIVE INVOICE TOTAL</div>
             <div class="fw-black font-monospace text-primary fs-5" id="stickyTotalAmount">{{ ($invoice['currency'] ?? 'USD') === 'USD' ? '$' : '₹' }}{{ number_format($roundedAmount, 2) }}</div>
           </div>
           <button type="submit" class="btn btn-primary py-2 px-3 fw-semibold shadow-sm d-flex align-items-center gap-2">
@@ -1362,7 +1354,7 @@ function renderItemsForm() {
           <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g. 20 FCL ( 1 )" value="${escapeHtml(item.marks_numbers || '')}" oninput="updateItemField(${idx}, 'marks_numbers', this.value, false)">
         </div>
         <div class="col-4">
-          <label class="form-label small fw-semibold text-muted mb-0.5">No. of Pkgs / Pieces</label>
+          <label class="form-label small fw-semibold text-muted mb-0.5">No. of Pieces</label>
           <input type="number" min="0" class="form-control form-control-sm font-monospace fw-bold" placeholder="e.g. 150" value="${item.packages || ''}" oninput="updateItemField(${idx}, 'packages', this.value, false)">
         </div>
         <div class="col-4">
@@ -1589,6 +1581,8 @@ function renderItemsTable() {
   const schemesCell = document.getElementById("schemesCell");
   if (schemesCell) schemesCell.colSpan = colCount;
 
+  const exRate = parseFloat(document.getElementById("inputExchangeRate")?.value) || 94.20;
+  const igstRate = parseFloat(document.getElementById("inputIgstRate")?.value) || 18.00;
   let taxableValInr = currentCurrency === 'USD' ? Number((totalAmt * exRate).toFixed(2)) : totalAmt;
   let igstAmtInr = currentFormat === 'IGST' ? Number((taxableValInr * (igstRate / 100)).toFixed(2)) : 0;
   let totalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
