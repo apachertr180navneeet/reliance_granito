@@ -454,10 +454,13 @@
           <div class="card-body p-3">
             
             <div class="row g-2 mb-2">
-              <div class="col-12">
+              <div class="col-7">
                 <label class="form-label small fw-semibold text-muted mb-0.5">Container Number(s)</label>
                 <input type="text" name="container_number" id="inputContainer" class="form-control form-control-sm font-monospace fw-bold text-uppercase" value="{{ $invoice['container_number'] ?? '' }}" oninput="onContainerNumberInput(this.value)" placeholder="e.g. TCLU7789571, MEDU1234567">
-                <input type="hidden" name="trailer_number" id="inputTrailer" value="{{ $invoice['trailer_number'] ?? '' }}">
+              </div>
+              <div class="col-5">
+                <label class="form-label small fw-semibold text-muted mb-0.5">Vehicle Number</label>
+                <input type="text" name="trailer_number" id="inputTrailer" class="form-control form-control-sm font-monospace fw-bold text-uppercase" value="{{ $invoice['trailer_number'] ?? '' }}" oninput="syncVariable('trailerNoDisplay', this.value)" placeholder="e.g. GJ12BW1234">
               </div>
             </div>
 
