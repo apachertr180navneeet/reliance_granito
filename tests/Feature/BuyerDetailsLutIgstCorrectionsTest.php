@@ -133,8 +133,8 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         // Third Party Details displays Company Name only
         $showResponse->assertSee('THIRD PARTY DETAILS :');
         $showResponse->assertSee('RELIANCE GRANITO WORKS PRIVATE LIMITED');
-        // Supplementary Details & EPC column visible
-        $showResponse->assertSee('Supplementary Details &amp; EPC', false);
+        // Manufactured/Supplied By row visible
+        $showResponse->assertSee('MANUFACTURED/SUPPLIED BY', false);
         $showResponse->assertSee('FACTORY STUFFED UNDER CUSTOMS SUPERVISION / EPCG-0530009842');
 
         // 5. Test reopen / edit page: ensure values remain available

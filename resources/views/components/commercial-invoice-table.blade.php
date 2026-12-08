@@ -533,7 +533,7 @@
         <tr style="border-bottom: 1.5px solid #000; font-size: 9px; {{ empty($supplementaryEpcgText) ? 'display: none;' : '' }}" id="supplementaryEpcRow">
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="supplementaryEpcCell" style="background: #fafafa;">
             <div>
-              <strong>Supplementary Details &amp; EPC :</strong>
+              <strong>MANUFACTURED/SUPPLIED BY :</strong>
               <span class="fw-bold" id="supplementaryEpcDisplay">{{ $supplementaryEpcgText }}</span>
             </div>
           </td>

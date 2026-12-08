@@ -526,7 +526,7 @@
             <div class="fw-bold text-dark d-flex align-items-center gap-2">
               <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">5</span>
               <i class="bi bi-box-seam text-primary"></i>
-              <span>MANUFACTURED/SUPPLIED BY. (<span id="itemsCountBadge">{{ count($items) }}</span>)</span>
+              <span>Export Product Line Items (<span id="itemsCountBadge">{{ count($items) }}</span>)</span>
             </div>
             <button type="button" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1.5 py-1 px-2.5 shadow-sm fw-semibold" onclick="addNewItem()">
               <i class="bi bi-plus-lg"></i>
@@ -1369,7 +1369,7 @@ function renderItemsForm() {
       <!-- Supplementary Details & EPC (Only for LUT Invoices) -->
       <div class="row g-2 mb-2 item-stuff-group" style="${currentFormat === 'IGST' ? 'display: none;' : ''}">
         <div class="col-12">
-          <label class="form-label small fw-semibold text-muted mb-0.5">Supplementary Details &amp; EPC</label>
+          <label class="form-label small fw-semibold text-muted mb-0.5">Manufactured/Supplied By</label>
           <input type="text" class="form-control form-control-sm font-monospace" placeholder="e.g. DRAWBACKS UNDER EPCG / FACTORY STUFFED" value="${escapeHtml(item.stuff_details || item.epc_details || '')}" oninput="updateItemField(${idx}, 'stuff_details', this.value, false)">
         </div>
       </div>
