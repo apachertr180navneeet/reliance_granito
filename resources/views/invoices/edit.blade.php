@@ -566,51 +566,33 @@
           </div>
         </div>
 
-        <!-- 6. Manufactured / Supplied By -->
+        <!-- 6. Drawback & Under EPCG Scheme / Manufactured / Supplied By -->
         <div class="card border-0 shadow-sm mb-3 form-section-card" id="sec-supplied-by" style="border-radius: 12px; border: 1px solid #E2E8F0;">
           <div class="card-header bg-white py-2.5 px-3 d-flex align-items-center justify-content-between border-bottom">
             <div class="fw-bold text-dark d-flex align-items-center gap-2">
               <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">6</span>
-              <i class="bi bi-building text-primary"></i>
-              <span>DRAWBACK &amp; UNDER EPCG SCHEME.</span>
+              <i class="bi bi-file-earmark-check text-primary"></i>
+              <span>DRAWBACK &amp; UNDER EPCG SCHEME</span>
             </div>
             <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Statutory Particulars</span>
           </div>
           <div class="card-body p-3">
-            <div>
+            <div class="mb-2.5">
               <label class="form-label small fw-semibold text-muted mb-0.5">Manufactured / Supplied By Details</label>
               <textarea name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('suppliedByNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO&#10;GSTIN: 08ABEFR3842G1Z5 | INV NO: RG-26-001">{{ $invoice['supplied_by_name'] ?? 'RELIANCE GRANITO' }}</textarea>
             </div>
-          </div>
-        </div>
-
-        <!-- 7. Export Schemes -->
-        <div class="card border-0 shadow-sm mb-3 form-section-card" id="sec-schemes" style="border-radius: 12px; border: 1px solid #E2E8F0;">
-          <div class="card-header bg-white py-2.5 px-3 d-flex align-items-center justify-content-between border-bottom">
-            <div class="fw-bold text-dark d-flex align-items-center gap-2">
-              <span class="badge bg-primary text-white rounded-pill px-2 py-1" style="font-size: 0.72rem;">7</span>
-              <i class="bi bi-file-earmark-check text-primary"></i>
-              <span>DRAWBACK & UNDER EPCG SCHEME</span>
+            <div class="mb-2.5">
+              <label class="form-label small fw-semibold text-muted mb-0.5">Drawback Scheme Details</label>
+              <textarea name="drawback_details" id="inputDrawbackDetails" class="form-control form-control-sm" rows="2" oninput="syncVariable('drawbackDetailsDisplay', this.value)" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75">{{ $invoice['drawback_details'] ?? 'DUTY DRAWBACK UNDER SEC 75' }}</textarea>
             </div>
-            <span class="badge bg-light text-muted border" style="font-size: 0.7rem;">Statutory Particulars</span>
-          </div>
-          <div class="card-body p-3">
-
-            <div class="row g-2">
-              <div class="col-md-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Drawback Scheme Details</label>
-                <input type="text" name="drawback_details" id="inputDrawbackDetails" class="form-control form-control-sm" value="{{ $invoice['drawback_details'] ?? 'DUTY DRAWBACK UNDER SEC 75' }}" oninput="syncVariable('drawbackDetailsDisplay', this.value)" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Under EPCG Scheme Details</label>
-                <input type="text" name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm" value="{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}" oninput="syncVariable('epcgDetailsDisplay', this.value)" placeholder="e.g. EPCG SCHEME NO. 0530009842">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Scheme Party Name</label>
-                <input type="text" name="scheme_party_name" id="inputSchemePartyName" class="form-control form-control-sm text-uppercase" value="{{ $invoice['scheme_party_name'] ?? 'RELIANCE GRANITO' }}" oninput="syncVariable('schemePartyNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO">
-              </div>
+            <div class="mb-2.5">
+              <label class="form-label small fw-semibold text-muted mb-0.5">Under EPCG Scheme Details</label>
+              <textarea name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm" rows="2" oninput="syncVariable('epcgDetailsDisplay', this.value)" placeholder="e.g. EPCG SCHEME NO. 0530009842">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</textarea>
             </div>
-
+            <div>
+              <label class="form-label small fw-semibold text-muted mb-0.5">Scheme Party Name</label>
+              <input type="text" name="scheme_party_name" id="inputSchemePartyName" class="form-control form-control-sm text-uppercase" value="{{ $invoice['scheme_party_name'] ?? 'RELIANCE GRANITO' }}" oninput="syncVariable('schemePartyNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO">
+            </div>
           </div>
         </div>
 
