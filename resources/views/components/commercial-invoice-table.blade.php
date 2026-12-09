@@ -614,32 +614,32 @@
               <tbody>
                 <tr>
                   <!-- FIEO Badge -->
-                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 1px; vertical-align: middle; background: #fff;">
-                    <div style="font-weight: 900; color: #0284c7; font-size: 9px; line-height: 1.1;">&lt;FIEO&gt;</div>
+                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 2px; vertical-align: middle; background: #fff;">
+                    <img src="{{ asset('images/badges/fieo.png') }}" alt="FIEO" style="max-height: 36px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 2px;">
                     <div style="font-size: 6.5px; line-height: 1.1; word-break: break-word; color: #1e293b;">{{ $certifications['rcmc_fieo_no'] ?? ($settings->rcmc_fieo_no ?? 'RCMC/FIEO/11176/2025-2027') }}</div>
                   </td>
 
                   <!-- FIGSI Badge -->
-                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 1px; vertical-align: middle; background: #fff;">
-                    <div style="font-weight: 900; color: #b91c1c; font-size: 9px; line-height: 1.1;">FIGSI</div>
+                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 2px; vertical-align: middle; background: #fff;">
+                    <img src="{{ asset('images/badges/figsi.jpg') }}" alt="FIGSI" style="max-height: 36px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 2px;">
                     <div style="font-size: 6.5px; line-height: 1.1; color: #1e293b;">Granite &amp; Stone<br>Industry</div>
                   </td>
 
                   <!-- Two Star Export House -->
-                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 1px; vertical-align: middle; background: #fff;">
-                    <div style="font-weight: 900; color: #ea580c; font-size: 8px; line-height: 1.15; word-break: break-word;">&#9733;&#9733; {{ $certifications['export_house_star'] ?? ($settings->export_house_star ?? 'Two Star Export House') }}</div>
+                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 2px; vertical-align: middle; background: #fff;">
+                    <img src="{{ asset('images/badges/two-star-export-house.jpg') }}" alt="{{ $certifications['export_house_star'] ?? ($settings->export_house_star ?? 'Two Star Export House') }}" style="max-height: 36px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 2px;">
                     <div style="font-size: 6.5px; line-height: 1.1; color: #1e293b;">Govt. Recognized<br>Export House</div>
                   </td>
 
                   <!-- REPC -->
-                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 1px; vertical-align: middle; background: #fff;">
-                    <div style="font-weight: 900; color: #1e3a8a; font-size: 9px; line-height: 1.1;">REPC</div>
+                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 2px; vertical-align: middle; background: #fff;">
+                    <img src="{{ asset('images/badges/repc.png') }}" alt="REPC" style="max-height: 36px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 2px;">
                     <div style="font-size: 6.5px; line-height: 1.1; word-break: break-word; color: #1e293b;">{{ $certifications['repc_no'] ?? ($settings->repc_no ?? 'REPC-22-10349') }}</div>
                   </td>
 
                   <!-- ISO Certified -->
-                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 1px; vertical-align: middle; background: #fff;">
-                    <div style="font-weight: 900; color: #15803d; font-size: 8px; line-height: 1.1; word-break: break-word;">ISO Certified</div>
+                  <td class="badge-item" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 3px 2px; vertical-align: middle; background: #fff;">
+                    <img src="{{ asset('images/badges/iso-certified.jpg') }}" alt="ISO Certified" style="max-height: 36px; width: auto; max-width: 100%; object-fit: contain; display: block; margin: 0 auto 2px;">
                     <div style="font-size: 6.5px; line-height: 1.1; word-break: break-word; color: #1e293b;" id="isoCertDisplay">{{ $isoCert }}</div>
                   </td>
                 </tr>
