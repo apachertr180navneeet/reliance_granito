@@ -265,7 +265,7 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         $showResponse->assertSee('118,000.00');
         $showResponse->assertSee('ONE LAKH EIGHTEEN THOUSAND RUPEES ONLY');
         // Check packages displayed in Marks & Nos
-        $showResponse->assertSee('120 PKGS');
+        $showResponse->assertSee('120 Pieces');
     }
 
     /**

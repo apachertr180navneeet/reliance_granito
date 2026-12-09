@@ -363,9 +363,9 @@
         @if(!empty($it['description']) || !empty($it['quantity']) || !empty($it['marks_numbers']))
         <tr class="invoice-item-row" style="border-bottom: 1px solid #000; font-size: 10.5px;">
           <td class="p-1.5 text-center align-top item-marks" style="border-right: 1px solid #000;">
-            <div class="fw-bold">{{ !empty($it['marks_numbers']) ? $it['marks_numbers'] : (!empty($it['packages']) ? $it['packages'] . ' PKGS' : '') }}</div>
+            <div class="fw-bold">{{ !empty($it['marks_numbers']) ? $it['marks_numbers'] : (!empty($it['packages']) ? $it['packages'] . ' Pieces' : '') }}</div>
             @if(!empty($it['marks_numbers']) && !empty($it['packages']))
-              <div class="small text-muted">{{ $it['packages'] }} PKGS</div>
+              <div class="small text-muted">{{ $it['packages'] }} Pieces</div>
             @endif
           </td>
           <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">

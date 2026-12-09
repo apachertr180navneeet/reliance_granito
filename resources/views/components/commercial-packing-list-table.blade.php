@@ -318,7 +318,7 @@
             TOTAL CONSIGNMENT SUMMARY:
           </td>
           <td class="p-1.5 text-center fw-bold font-monospace" style="border-right: 1px solid #000;">
-            {{ $totalPackages > 0 ? $totalPackages . ' PKGS' : '-' }}
+            {{ $totalPackages > 0 ? $totalPackages . ' Pieces' : '-' }}
           </td>
           <td class="p-1.5 text-end fw-black font-monospace" style="border-right: 1px solid #000;">
             {{ number_format($finalTotalQty, 3) }} SQM

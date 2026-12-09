@@ -487,7 +487,7 @@ class InvoiceExportImprovementTest extends TestCase
         $response->assertSee('DFSU3044515');
         $response->assertSee('68022390');
         $response->assertSee('518.690');
-        $response->assertSee('226 PKGS');
+        $response->assertSee('226 Pieces');
         $response->assertSee('25500 KG');
         $response->assertSee('26500 KG');
 
@@ -876,7 +876,7 @@ class InvoiceExportImprovementTest extends TestCase
         // Packages / Pieces count & Container weights
         $pkgResponse->assertSee('120');
         $pkgResponse->assertSee('80');
-        $pkgResponse->assertSee('200 PKGS');
+        $pkgResponse->assertSee('200 Pieces');
         $pkgResponse->assertSee('500.000 SQM');
         $pkgResponse->assertSee('25500 KG');
         $pkgResponse->assertSee('26500 KG');

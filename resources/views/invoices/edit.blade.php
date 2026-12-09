@@ -1552,8 +1552,8 @@ function renderItemsTable() {
     return `
       <tr class="align-top invoice-item-row" style="border-bottom: 1px solid #000; font-size: 10.5px;">
         <td class="p-1.5 text-center align-top item-marks" style="border-right: 1px solid #000;">
-          <div class="fw-bold">${escapeHtml(item.marks_numbers || (item.packages ? item.packages + ' PKGS' : ''))}</div>
-          ${item.marks_numbers && item.packages ? `<div class="small text-muted">${escapeHtml(item.packages)} PKGS</div>` : ''}
+          <div class="fw-bold">${escapeHtml(item.marks_numbers || (item.packages ? item.packages + ' Pieces' : ''))}</div>
+          ${item.marks_numbers && item.packages ? `<div class="small text-muted">${escapeHtml(item.packages)} Pieces</div>` : ''}
         </td>
         <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
           <div class="fw-bold">${escapeHtml(item.container_no || '')}</div>
