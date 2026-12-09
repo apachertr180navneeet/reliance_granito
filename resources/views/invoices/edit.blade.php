@@ -1405,7 +1405,10 @@ function renderItemsForm() {
         </div>
         <div class="col-4">
           <label class="form-label small fw-semibold text-muted mb-0.5">Amount</label>
-          <input type="text" readonly id="item-amt-${idx}" class="form-control form-control-sm font-monospace bg-light fw-bold text-primary" value="${item.amount > 0 ? (currentCurrency === 'USD' ? '$' : '₹') + Number(item.amount).toFixed(2) : (currentCurrency === 'USD' ? '$0.00' : '₹0.00')}">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text currency-symbol fw-bold bg-light">${currentCurrency === 'USD' ? '$' : '₹'}</span>
+            <input type="number" step="0.01" min="0" id="item-amt-${idx}" class="form-control form-control-sm font-monospace fw-bold text-primary" placeholder="0.00" value="${item.amount > 0 ? Number(item.amount).toFixed(2) : ''}" oninput="updateItemField(${idx}, 'amount', this.value, true)">
+          </div>
         </div>
       </div>
     </div>
@@ -1418,12 +1421,40 @@ function updateItemField(idx, field, value, isNumeric) {
     invoiceItems[idx][field] = value;
     const q = parseFloat(invoiceItems[idx].quantity) || 0;
     const r = parseFloat(invoiceItems[idx].rate) || 0;
-    const amt = Number((q * r).toFixed(2));
-    invoiceItems[idx].amount = amt;
+    const existingAmt = parseFloat(invoiceItems[idx].amount) || 0;
 
-    const amtField = document.getElementById(`item-amt-${idx}`);
-    if (amtField) {
-      amtField.value = amt > 0 ? (currentCurrency === 'USD' ? '$' : '₹') + amt.toFixed(2) : (currentCurrency === 'USD' ? '$0.00' : '₹0.00');
+    if (field === 'amount') {
+      const amt = Number(existingAmt.toFixed(2));
+      invoiceItems[idx].amount = amt;
+      if (q > 0 && amt > 0) {
+        const calcRate = Number((amt / q).toFixed(3));
+        invoiceItems[idx].rate = calcRate;
+        const rateField = document.getElementById(`item-rate-${idx}`);
+        if (rateField) {
+          rateField.value = calcRate.toFixed(3);
+        }
+      } else if (amt === 0) {
+        invoiceItems[idx].rate = '';
+        const rateField = document.getElementById(`item-rate-${idx}`);
+        if (rateField) {
+          rateField.value = '';
+        }
+      }
+    } else if (field === 'quantity' && r === 0 && existingAmt > 0 && q > 0) {
+      const calcRate = Number((existingAmt / q).toFixed(3));
+      invoiceItems[idx].rate = calcRate;
+      const rateField = document.getElementById(`item-rate-${idx}`);
+      if (rateField) {
+        rateField.value = calcRate.toFixed(3);
+      }
+    } else {
+      const amt = Number((q * r).toFixed(2));
+      invoiceItems[idx].amount = amt;
+
+      const amtField = document.getElementById(`item-amt-${idx}`);
+      if (amtField) {
+        amtField.value = amt > 0 ? amt.toFixed(2) : '';
+      }
     }
   } else {
     invoiceItems[idx][field] = value;
