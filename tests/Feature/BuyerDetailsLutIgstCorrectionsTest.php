@@ -267,4 +267,58 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         // Check packages displayed in Marks & Nos
         $showResponse->assertSee('120 PKGS');
     }
+
+    /**
+     * 5. Test Post-IGST Round Off Calculation and Display
+     */
+    public function test_post_igst_round_off_calculation_and_display(): void
+    {
+        $calcService = new \App\Services\InvoiceCalculationService();
+        $items = [
+            [
+                'item_no' => 1,
+                'quantity' => 518.69,
+                'rate' => 31.666,
+                'amount' => 16425.27,
+            ],
+        ];
+
+        // Taxable: 16425.27 * 94.20 = 1547260.43; IGST 18%: 278506.88; Raw total: 1825767.31 -> Rounded: 1825767.00
+        $totals = $calcService->calculateTotals($items, 'IGST', 'USD', 94.20, 18.00, 'nearest');
+        $this->assertEquals(1547260.43, $totals['taxable_value_inr']);
+        $this->assertEquals(278506.88, $totals['igst_amount_inr']);
+        $this->assertEquals(1825767.00, $totals['total_inr_with_igst']);
+
+        $postData = [
+            'invoice_number' => 'RG-IGST-ROUNDOFF-2026',
+            'invoice_date' => '27.11.2026',
+            'invoice_format' => 'IGST',
+            'delivery_term' => 'CIF',
+            'currency' => 'USD',
+            'exchange_rate' => 94.20,
+            'igst_rate' => 18.00,
+            'round_off_mode' => 'nearest',
+            'consignee_mode' => 'consigner',
+            'consigner_id' => $this->consignee->id,
+            'consignee_name' => $this->consignee->name,
+            'items_json' => json_encode($items),
+        ];
+
+        $this->actingAs($this->user)->post(route('invoices.store'), $postData)->assertSessionHasNoErrors();
+        $invoice = Invoice::where('invoice_number', 'RG-IGST-ROUNDOFF-2026')->firstOrFail();
+
+        $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('id="displayIgstAmount"', false);
+        $showResponse->assertSee('278,506.88');
+        $showResponse->assertSee('id="displayIgstRoundOff"', false);
+        $showResponse->assertSee('-₹ 0.31');
+        $showResponse->assertSee('id="displayTotalInrWithIgst"', false);
+        $showResponse->assertSee('1,825,767.00');
+
+        $editResponse = $this->actingAs($this->user)->get(route('invoices.edit', $invoice));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('id="displayIgstRoundOff"', false);
+        $editResponse->assertSee('id="displayTotalInrWithIgst"', false);
+    }
 }

@@ -73,7 +73,15 @@ class InvoiceCalculationService
             }
         }
 
-        $totalInrWithIgst = $isIgst ? round($taxableValueInr + $igstAmountInr, 2) : $taxableValueInr;
+        $rawTotalInrWithIgst = $isIgst ? round($taxableValueInr + $igstAmountInr, 2) : $taxableValueInr;
+        $totalInrWithIgst = $isIgst
+            ? match (strtolower($roundOffMode)) {
+                'up' => (float) ceil($rawTotalInrWithIgst),
+                'down' => (float) floor($rawTotalInrWithIgst),
+                'none' => $rawTotalInrWithIgst,
+                default => (float) round($rawTotalInrWithIgst),
+            }
+            : $taxableValueInr;
         $amountInWords = $this->convertNumberToWords($roundedAmount, $curr);
 
         return [

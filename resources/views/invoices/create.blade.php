@@ -1589,7 +1589,11 @@ function renderItemsTable() {
   const igstRate = parseFloat(document.getElementById("inputIgstRate")?.value) || 18.00;
   let taxableValInr = currentCurrency === 'USD' ? Number((totalAmt * exRate).toFixed(2)) : totalAmt;
   let igstAmtInr = currentFormat === 'IGST' ? Number((taxableValInr * (igstRate / 100)).toFixed(2)) : 0;
-  let totalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
+  let rawTotalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
+  let totalInrWithIgst = currentFormat === 'IGST' ? applyRoundOff(rawTotalInrWithIgst, roundOffMode) : rawTotalInrWithIgst;
+  let igstRoundOffDiff = Number((totalInrWithIgst - rawTotalInrWithIgst).toFixed(2));
+  let igstRoundOffSign = igstRoundOffDiff > 0 ? '+' : (igstRoundOffDiff < 0 ? '-' : '');
+  let igstRoundOffText = igstRoundOffSign + "₹ " + Math.abs(igstRoundOffDiff).toFixed(2);
   let inrWords = totalInrWithIgst > 0 ? helperInrWords(Math.round(totalInrWithIgst)) + " RUPEES ONLY" : "";
 
   if (currentFormat === 'IGST' && currentCurrency === 'INR') {
@@ -1624,6 +1628,7 @@ function renderItemsTable() {
   syncVariable("displayTaxableValue", taxableValInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("displayIgstRate", igstRate.toFixed(0));
   syncVariable("displayIgstAmount", "₹ " + igstAmtInr.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+  syncVariable("displayIgstRoundOff", igstRoundOffText);
   syncVariable("displayTotalInrWithIgst", "₹ " + totalInrWithIgst.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
   syncVariable("inrWordsDisplay", inrWords);
 

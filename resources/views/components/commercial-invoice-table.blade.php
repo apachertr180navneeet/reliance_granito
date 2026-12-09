@@ -438,6 +438,18 @@
           </td>
         </tr>
 
+        @php
+          $rawTotalInrWithIgst = round(($invoice['taxable_value_inr'] ?? 0) + ($invoice['igst_amount_inr'] ?? 0), 2);
+          $igstRoundOffMode = strtolower($invoice['round_off_mode'] ?? 'nearest');
+          $roundedTotalInrWithIgst = match ($igstRoundOffMode) {
+            'up' => (float) ceil($rawTotalInrWithIgst),
+            'down' => (float) floor($rawTotalInrWithIgst),
+            'none' => $rawTotalInrWithIgst,
+            default => (float) round($rawTotalInrWithIgst),
+          };
+          $igstRoundOffDiff = round($roundedTotalInrWithIgst - $rawTotalInrWithIgst, 2);
+          $igstRoundOffSign = $igstRoundOffDiff > 0 ? '+' : ($igstRoundOffDiff < 0 ? '-' : '');
+        @endphp
         <!-- Optional IGST Breakdown Row (When IGST Format selected) -->
         <tr style="border-bottom: 1px solid #000; font-size: 10.5px; background: #fdfdfd; {{ $isIgst ? '' : 'display: none;' }}" id="igstBreakdownRow">
           <td colspan="{{ $originColspan }}" class="p-1.5" id="igstBreakdownOriginCell" style="border-right: 1px solid #000;">
@@ -448,11 +460,13 @@
           </td>
           <td colspan="2" class="p-1.5 text-end fw-bold" style="border-right: 1px solid #000;">
             Integrated Tax / IGST (<span id="displayIgstRate">{{ number_format($invoice['igst_rate'] ?? 18, 0) }}</span>%):<br>
+            Round Off:<br>
             <span class="text-primary fw-black">TOTAL INCL. IGST (INR):</span>
           </td>
-          <td class="p-1.5 text-end fw-bold font-monospace" id="displayIgstAmount">
-            ₹ {{ number_format($invoice['igst_amount_inr'] ?? 0, 2) }}<br>
-            <span class="text-primary fw-black" id="displayTotalInrWithIgst">₹ {{ number_format(($invoice['taxable_value_inr'] ?? 0) + ($invoice['igst_amount_inr'] ?? 0), 2) }}</span>
+          <td class="p-1.5 text-end fw-bold font-monospace">
+            <span id="displayIgstAmount">₹ {{ number_format($invoice['igst_amount_inr'] ?? 0, 2) }}</span><br>
+            <span id="displayIgstRoundOff" class="fw-normal">{{ $igstRoundOffSign }}₹ {{ number_format(abs($igstRoundOffDiff), 2) }}</span><br>
+            <span class="text-primary fw-black" id="displayTotalInrWithIgst">₹ {{ number_format($roundedTotalInrWithIgst, 2) }}</span>
           </td>
         </tr>
 
@@ -463,17 +477,15 @@
               <span>Amount In Words (<span class="currency-code">{{ $currCode }}</span>):</span>
               <span class="fw-bold text-uppercase ms-1" id="amountInWordsDisplay" style="font-weight: 800; letter-spacing: 0.02em;">{{ $amountInWords ?? '' }}</span>
             </div>
-            @if($isIgst)
-              @php
-                $calcService = new \App\Services\InvoiceCalculationService();
-                $inrTot = round(($invoice['taxable_value_inr'] ?? 0) + ($invoice['igst_amount_inr'] ?? 0));
-                $inrWords = $inrTot > 0 ? $calcService->convertInrToWords($inrTot) : '';
-              @endphp
-              <div id="inrWordsContainer" style="font-size: 9.5px; margin-top: 1px; color: #1e3a8a;">
-                <strong>Amount In Words (INR Total Incl. 18% IGST):</strong>
-                <span class="fw-bold text-uppercase ms-1" id="inrWordsDisplay">{{ $inrWords }}</span>
-              </div>
-            @endif
+            @php
+              $calcService = new \App\Services\InvoiceCalculationService();
+              $inrTot = round($roundedTotalInrWithIgst);
+              $inrWords = ($isIgst && $inrTot > 0) ? $calcService->convertInrToWords($inrTot) : '';
+            @endphp
+            <div id="inrWordsContainer" style="font-size: 9.5px; margin-top: 1px; color: #1e3a8a; {{ $isIgst ? '' : 'display: none;' }}">
+              <strong>Amount In Words (INR Total Incl. 18% IGST):</strong>
+              <span class="fw-bold text-uppercase ms-1" id="inrWordsDisplay">{{ $inrWords }}</span>
+            </div>
           </td>
         </tr>
 
