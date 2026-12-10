@@ -370,6 +370,12 @@
           </td>
           <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
             <div class="fw-bold">{{ $it['container_no'] ?? ($invoice['container_number'] ?? '') }}</div>
+            @php
+              $itemTrailerNo = !empty($it['trailer_no']) ? $it['trailer_no'] : ((count($items) === 1 || $idx === 0) ? ($invoice['trailer_number'] ?? '') : '');
+            @endphp
+            @if(!empty($itemTrailerNo))
+              <div class="small text-muted">{{ $itemTrailerNo }}</div>
+            @endif
           </td>
           <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
             <div class="fw-bold text-uppercase">{!! nl2br(e($it['description'] ?? '')) !!}</div>
@@ -513,23 +519,21 @@
             </div>
           </td>
         </tr>
-        <tr style="border-bottom: 1.5px solid #000; font-size: 9px;" id="schemesSectionRow">
+        @php
+          $epcgVal = $invoice['epcg_details'] ?? '';
+          $drawbackVal = $invoice['drawback_details'] ?? '';
+          $hasSchemeDetails = !empty($drawbackVal) || !empty($epcgVal);
+        @endphp
+        <tr style="border-bottom: 1.5px solid #000; font-size: 9px; {{ $hasSchemeDetails ? '' : 'display: none;' }}" id="schemesSectionRow">
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="schemesCell" style="background: #fff;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              @if(!empty($invoice['drawback_details']) || !empty($invoice['epcg_details']))
-                @php
-                  $epcgVal = $invoice['epcg_details'] ?? '';
-                  $drawbackVal = $invoice['drawback_details'] ?? '';
-                @endphp
-                <div>
-                  <strong>DRAWBACKS UNDER EPCG :</strong>
-                  <span id="epcgDetailsDisplay">{{ !empty($epcgVal) ? $epcgVal : $drawbackVal }}</span>
-                  @if(!empty($drawbackVal) && !empty($epcgVal) && $drawbackVal !== $epcgVal)
-                    &nbsp;|&nbsp; <strong>DRAWBACK:</strong> <span id="drawbackDetailsDisplay">{{ $drawbackVal }}</span>
-                  @endif
-                </div>
-              @endif
-              <div><strong>THIRD PARTY DETAILS :</strong> <span class="fw-bold text-uppercase" id="schemePartyNameDisplay">{{ $invoice['scheme_party_name'] ?? ($invoice['supplied_by_name'] ?? ($exporter['name'] ?? 'RELIANCE GRANITO')) }}</span></div>
+              <div>
+                <strong>DRAWBACKS UNDER EPCG :</strong>
+                <span id="epcgDetailsDisplay">{{ !empty($epcgVal) ? $epcgVal : $drawbackVal }}</span>
+                @if(!empty($drawbackVal) && !empty($epcgVal) && $drawbackVal !== $epcgVal)
+                  &nbsp;|&nbsp; <strong>DRAWBACK:</strong> <span id="drawbackDetailsDisplay">{{ $drawbackVal }}</span>
+                @endif
+              </div>
             </div>
           </td>
         </tr>

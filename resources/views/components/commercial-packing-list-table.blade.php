@@ -82,7 +82,7 @@
       $packingRows[] = [
           'marks_numbers' => $it['marks_numbers'] ?? '',
           'container_no' => $it['container_no'] ?? ($invoice['container_number'] ?? ''),
-          'trailer_no' => $it['trailer_no'] ?? ($invoice['trailer_number'] ?? ''),
+          'trailer_no' => !empty($it['trailer_no']) ? $it['trailer_no'] : ((count($items) === 1 || $idx === 0) ? ($invoice['trailer_number'] ?? '') : ''),
           'description' => $it['description'] ?? '',
           'hsn_code' => $it['hsn_code'] ?? '',
           'packages' => $pkgs > 0 ? $pkgs : '-',
@@ -265,7 +265,7 @@
         <tr style="border-bottom: 1.5px solid #000; background: #f1f5f9; text-align: center; font-size: 10px; font-weight: bold;">
           <th class="p-1" style="border-right: 1px solid #000;">Marks &amp; Nos</th>
           <th class="p-1" style="border-right: 1px solid #000;">Container No.</th>
-          <th class="p-1" style="border-right: 1px solid #000;">Trailer No.</th>
+          <th class="p-1" style="border-right: 1px solid #000;">Vehicle No.</th>
           <th class="p-1" style="border-right: 1px solid #000;">Description of Goods</th>
           <th class="p-1" style="border-right: 1px solid #000;">HSN Code</th>
           <th class="p-1" style="border-right: 1px solid #000;">No. of Pieces</th>

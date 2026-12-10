@@ -130,12 +130,19 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         $showResponse->assertSee('UNDER LUT NO - 06/LUT/2026-2027 DT: 01.04.2026');
         // ISO Cert visible
         $showResponse->assertSee('ISO 9001:2015 IC/9534879/26');
-        // Third Party Details displays Company Name only
-        $showResponse->assertSee('THIRD PARTY DETAILS :');
-        $showResponse->assertSee('RELIANCE GRANITO WORKS PRIVATE LIMITED');
+        // Third Party Details line is removed
+        $showResponse->assertDontSee('THIRD PARTY DETAILS :');
+        // Vehicle No. is displayed in invoice view
+        $showResponse->assertSee('TN01AA1111');
         // Manufactured/Supplied By row visible
         $showResponse->assertSee('MANUFACTURED/SUPPLIED BY', false);
         $showResponse->assertSee('FACTORY STUFFED UNDER CUSTOMS SUPERVISION / EPCG-0530009842');
+
+        // 4b. Packing list view shows Vehicle No.
+        $packingResponse = $this->actingAs($this->user)->get(route('invoices.packing-list', $invoice));
+        $packingResponse->assertStatus(200);
+        $packingResponse->assertSee('Vehicle No.');
+        $packingResponse->assertSee('TN01AA1111');
 
         // 5. Test reopen / edit page: ensure values remain available
         $editResponse = $this->actingAs($this->user)->get(route('invoices.edit', $invoice));
@@ -283,11 +290,15 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
             ],
         ];
 
-        // Taxable: 16425.27 * 94.20 = 1547260.43; IGST 18%: 278506.88; Raw total: 1825767.31 -> Rounded: 1825767.00
+        // Rounded USD: 16425.00; Taxable: 16425 * 94.20 = 1547235.00; IGST 18%: 278502.30; Raw total: 1825737.30 -> Rounded: 1825737.00
         $totals = $calcService->calculateTotals($items, 'IGST', 'USD', 94.20, 18.00, 'nearest');
-        $this->assertEquals(1547260.43, $totals['taxable_value_inr']);
-        $this->assertEquals(278506.88, $totals['igst_amount_inr']);
-        $this->assertEquals(1825767.00, $totals['total_inr_with_igst']);
+        $this->assertEquals(1547235.00, $totals['taxable_value_inr']);
+        $this->assertEquals(278502.30, $totals['igst_amount_inr']);
+        $this->assertEquals(1825737.00, $totals['total_inr_with_igst']);
+
+        // Taxable Value INR itself rounds off when exchange rate produces decimals (e.g. 16152 * 93.65 = 1512634.80 -> 1512635.00)
+        $roundedTaxable = $calcService->calculateTotals([['quantity' => 1, 'rate' => 16152.00, 'amount' => 16152.00]], 'IGST', 'USD', 93.65, 18.00, 'nearest');
+        $this->assertEquals(1512635.00, $roundedTaxable['taxable_value_inr']);
 
         $postData = [
             'invoice_number' => 'RG-IGST-ROUNDOFF-2026',
@@ -310,11 +321,11 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         $showResponse = $this->actingAs($this->user)->get(route('invoices.show', $invoice));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('id="displayIgstAmount"', false);
-        $showResponse->assertSee('278,506.88');
+        $showResponse->assertSee('278,502.30');
         $showResponse->assertSee('id="displayIgstRoundOff"', false);
-        $showResponse->assertSee('-₹ 0.31');
+        $showResponse->assertSee('-₹ 0.30');
         $showResponse->assertSee('id="displayTotalInrWithIgst"', false);
-        $showResponse->assertSee('1,825,767.00');
+        $showResponse->assertSee('1,825,737.00');
 
         $editResponse = $this->actingAs($this->user)->get(route('invoices.edit', $invoice));
         $editResponse->assertStatus(200);

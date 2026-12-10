@@ -58,9 +58,15 @@ class InvoiceCalculationService
         $igstAmountInr = 0.0;
 
         if ($curr === 'USD') {
-            // Direction: 1 USD = exchangeRate INR
+            // Direction: 1 USD = exchangeRate INR (multiply by rounded USD amount, then round off INR taxable value)
             $rate = ($exchangeRate && $exchangeRate > 0) ? $exchangeRate : 94.20;
-            $taxableValueInr = round($totalAmount * $rate, 2);
+            $rawTaxableInr = round($roundedAmount * $rate, 2);
+            $taxableValueInr = match (strtolower($roundOffMode)) {
+                'up' => (float) ceil($rawTaxableInr),
+                'down' => (float) floor($rawTaxableInr),
+                'none' => $rawTaxableInr,
+                default => (float) round($rawTaxableInr),
+            };
 
             if ($isIgst) {
                 $igstAmountInr = round($taxableValueInr * ($igstRate / 100), 2);

@@ -576,7 +576,7 @@
             </div>
             <div>
               <label class="form-label small fw-semibold text-muted mb-0.5">DRAWBACK &amp; UNDER EPCG SCHEME</label>
-              <textarea name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('epcgDetailsDisplay', this.value)" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75 / EPCG SCHEME NO. 0530009842">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</textarea>
+              <textarea name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('epcgDetailsDisplay', this.value); const sr = document.getElementById('schemesSectionRow'); if (sr) sr.style.display = this.value.trim() ? '' : 'none';" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75 / EPCG SCHEME NO. 0530009842">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</textarea>
             </div>
             <input type="hidden" name="drawback_details" id="inputDrawbackDetails" value="{{ $invoice['drawback_details'] ?? '' }}">
             <input type="hidden" name="scheme_party_name" id="inputSchemePartyName" value="{{ $invoice['scheme_party_name'] ?? 'RELIANCE GRANITO' }}">
@@ -1569,6 +1569,7 @@ function renderItemsTable() {
         </td>
         <td class="p-1.5 text-center align-top font-monospace item-container" style="border-right: 1px solid #000;">
           <div class="fw-bold">${escapeHtml(item.container_no || '')}</div>
+          ${item.trailer_no ? `<div class="small text-muted">${escapeHtml(item.trailer_no)}</div>` : ''}
         </td>
         <td class="p-1.5 align-top item-desc" style="border-right: 1px solid #000;">
           <div class="fw-bold text-uppercase">${formattedDesc}</div>
@@ -1629,7 +1630,7 @@ function renderItemsTable() {
 
   const exRate = parseFloat(document.getElementById("inputExchangeRate")?.value) || 94.20;
   const igstRate = parseFloat(document.getElementById("inputIgstRate")?.value) || 18.00;
-  let taxableValInr = currentCurrency === 'USD' ? Number((totalAmt * exRate).toFixed(2)) : totalAmt;
+  let taxableValInr = currentCurrency === 'USD' ? applyRoundOff(Number((rounded * exRate).toFixed(2)), roundOffMode) : totalAmt;
   let igstAmtInr = currentFormat === 'IGST' ? Number((taxableValInr * (igstRate / 100)).toFixed(2)) : 0;
   let rawTotalInrWithIgst = Number((taxableValInr + igstAmtInr).toFixed(2));
   let totalInrWithIgst = currentFormat === 'IGST' ? applyRoundOff(rawTotalInrWithIgst, roundOffMode) : rawTotalInrWithIgst;

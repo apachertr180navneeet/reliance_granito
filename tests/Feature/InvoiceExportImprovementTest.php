@@ -89,10 +89,10 @@ class InvoiceExportImprovementTest extends TestCase
         $this->assertEquals(94.20, $invoice->exchange_rate);
         $this->assertEquals(18.00, $invoice->igst_rate);
 
-        // Taxable value INR: 16425.27 * 94.20 = 1547260.43
-        $this->assertEquals(1547260.43, $invoice->taxable_value_inr);
-        // IGST INR: 1547260.43 * 0.18 = 278506.88
-        $this->assertEquals(278506.88, $invoice->igst_amount_inr);
+        // Taxable value INR: rounded USD (16425) * 94.20 = 1547235.00
+        $this->assertEquals(1547235.00, $invoice->taxable_value_inr);
+        // IGST INR: 1547235.00 * 0.18 = 278502.30
+        $this->assertEquals(278502.30, $invoice->igst_amount_inr);
         $this->assertStringContainsString('SIXTEEN THOUSAND FOUR HUNDRED TWENTY FIVE US DOLLARS', $invoice->amount_in_words);
 
         // 2. Confirm output in show view
@@ -100,7 +100,7 @@ class InvoiceExportImprovementTest extends TestCase
         $viewResponse->assertStatus(200);
         $viewResponse->assertSee('SUPPLY MEANT FOR EXPORT WITH PAYMENT OF IGST');
         $viewResponse->assertSee('Integrated Tax / IGST');
-        $viewResponse->assertSee('278,506.88');
+        $viewResponse->assertSee('278,502.30');
         $viewResponse->assertSee('94.20');
         // Ensure LUT number is absent from terms of export in IGST view
         $settings = InvoiceSetting::getSettings();
