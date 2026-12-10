@@ -100,7 +100,8 @@
             <div class="row g-2 mb-2.5">
               <div class="col-7">
                 <label class="form-label small fw-semibold text-muted mb-0.5">Invoice Number <span class="text-danger">*</span></label>
-                <input type="text" name="invoice_number" required class="form-control form-control-sm font-monospace fw-bold" id="inputInvNo" value="{{ $invoice['invoice_number'] ?? '' }}" placeholder="e.g. 681 / 26-27" oninput="updateInvoiceNoHeader()">
+                <input type="text" name="invoice_number" required class="form-control form-control-sm font-monospace fw-bold @error('invoice_number') is-invalid @enderror" id="inputInvNo" value="{{ old('invoice_number', $invoice['invoice_number'] ?? '') }}" placeholder="e.g. 681 / 26-27" oninput="updateInvoiceNoHeader()">
+                <div class="invalid-feedback" id="invNoDuplicateFeedback">@error('invoice_number') {{ $message }} @else This invoice number already exists. @enderror</div>
               </div>
               <div class="col-5">
                 <label class="form-label small fw-semibold text-muted mb-0.5">Invoice Date <span class="text-danger">*</span></label>
@@ -573,18 +574,12 @@
               <label class="form-label small fw-semibold text-muted mb-0.5">Manufactured / Supplied By Details</label>
               <textarea name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('suppliedByNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO&#10;GSTIN: 08ABEFR3842G1Z5 | INV NO: RG-26-001">{{ $invoice['supplied_by_name'] ?? 'RELIANCE GRANITO' }}</textarea>
             </div>
-            <div class="mb-2.5">
-              <label class="form-label small fw-semibold text-muted mb-0.5">Drawback Scheme Details</label>
-              <textarea name="drawback_details" id="inputDrawbackDetails" class="form-control form-control-sm" rows="2" oninput="syncVariable('drawbackDetailsDisplay', this.value)" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75">{{ $invoice['drawback_details'] ?? 'DUTY DRAWBACK UNDER SEC 75' }}</textarea>
-            </div>
-            <div class="mb-2.5">
-              <label class="form-label small fw-semibold text-muted mb-0.5">Under EPCG Scheme Details</label>
-              <textarea name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm" rows="2" oninput="syncVariable('epcgDetailsDisplay', this.value)" placeholder="e.g. EPCG SCHEME NO. 0530009842">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</textarea>
-            </div>
             <div>
-              <label class="form-label small fw-semibold text-muted mb-0.5">Scheme Party Name</label>
-              <input type="text" name="scheme_party_name" id="inputSchemePartyName" class="form-control form-control-sm text-uppercase" value="{{ $invoice['scheme_party_name'] ?? 'RELIANCE GRANITO' }}" oninput="syncVariable('schemePartyNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO">
+              <label class="form-label small fw-semibold text-muted mb-0.5">DRAWBACK &amp; UNDER EPCG SCHEME</label>
+              <textarea name="epcg_details" id="inputEpcgDetails" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('epcgDetailsDisplay', this.value)" placeholder="e.g. DUTY DRAWBACK UNDER SEC 75 / EPCG SCHEME NO. 0530009842">{{ $invoice['epcg_details'] ?? 'EPCG SCHEME' }}</textarea>
             </div>
+            <input type="hidden" name="drawback_details" id="inputDrawbackDetails" value="{{ $invoice['drawback_details'] ?? '' }}">
+            <input type="hidden" name="scheme_party_name" id="inputSchemePartyName" value="{{ $invoice['scheme_party_name'] ?? 'RELIANCE GRANITO' }}">
           </div>
         </div>
 
@@ -1023,7 +1018,32 @@ function toggleEditAddress() {
   }
 }
 
+const existingInvoiceNumbersSet = new Set(
+  @json($existingInvoiceNumbers ?? []).map(n => String(n || '').trim().toLowerCase()).filter(Boolean)
+);
+
+function validateInvoiceNumber() {
+  const invInput = document.getElementById("inputInvNo");
+  const feedback = document.getElementById("invNoDuplicateFeedback");
+  if (!invInput) return true;
+
+  const val = invInput.value.trim().toLowerCase();
+  const isDuplicate = val !== '' && existingInvoiceNumbersSet.has(val);
+
+  if (isDuplicate) {
+    invInput.classList.add("is-invalid");
+    invInput.setCustomValidity("This invoice number already exists.");
+    if (feedback) feedback.textContent = "This invoice number already exists.";
+    return false;
+  }
+
+  invInput.classList.remove("is-invalid");
+  invInput.setCustomValidity("");
+  return true;
+}
+
 function updateInvoiceNoHeader() {
+  validateInvoiceNumber();
   const invNo = document.getElementById("inputInvNo") ? document.getElementById("inputInvNo").value : "";
   const invDate = document.getElementById("inputInvDate") ? document.getElementById("inputInvDate").value : "";
   const display = document.getElementById("invNoDisplay");
@@ -1674,6 +1694,15 @@ function applyRoundOff(amount, mode) {
 }
 
 function prepareInvoiceSubmission() {
+  if (!validateInvoiceNumber()) {
+    const invInput = document.getElementById("inputInvNo");
+    if (invInput) {
+      invInput.focus();
+      invInput.reportValidity();
+    }
+    return false;
+  }
+
   let totalQty = 0;
   let totalAmt = 0;
 
@@ -1714,6 +1743,7 @@ function prepareInvoiceSubmission() {
 
 // Initial Render
 document.addEventListener("DOMContentLoaded", function() {
+  validateInvoiceNumber();
   renderItemsForm();
   autoSyncContainersCount();
   recalculateTotals();

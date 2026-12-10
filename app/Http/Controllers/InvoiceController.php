@@ -10,6 +10,7 @@ use App\Services\InvoiceCalculationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class InvoiceController extends Controller
@@ -155,6 +156,7 @@ class InvoiceController extends Controller
 
         $bank = $this->buildBankData($settings, $selectedConsigner);
         $certifications = $this->buildCertificationsData($settings);
+        $existingInvoiceNumbers = Invoice::pluck('invoice_number')->values();
 
         return view('invoices.create', compact(
             'consignees',
@@ -172,7 +174,8 @@ class InvoiceController extends Controller
             'amountInWords',
             'bank',
             'certifications',
-            'settings'
+            'settings',
+            'existingInvoiceNumbers'
         ));
     }
 
@@ -182,7 +185,7 @@ class InvoiceController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'invoice_number' => ['required', 'string', 'max:100'],
+            'invoice_number' => ['required', 'string', 'max:100', Rule::unique('invoices', 'invoice_number')],
             'invoice_date' => ['required', 'string', 'max:50'],
             'invoice_format' => ['required', 'in:LUT,IGST'],
             'delivery_term' => ['required', 'string', 'max:50'],
@@ -553,6 +556,7 @@ class InvoiceController extends Controller
 
         $bank = $this->buildBankData($settings, $selectedConsigner);
         $certifications = $this->buildCertificationsData($settings, $invoice);
+        $existingInvoiceNumbers = Invoice::where('id', '!=', $invoice->id)->pluck('invoice_number')->values();
 
         return view('invoices.edit', [
             'invoiceModel' => $invoice,
@@ -572,6 +576,7 @@ class InvoiceController extends Controller
             'bank' => $bank,
             'certifications' => $certifications,
             'settings' => $settings,
+            'existingInvoiceNumbers' => $existingInvoiceNumbers,
         ]);
     }
 
@@ -581,7 +586,7 @@ class InvoiceController extends Controller
     public function update(Request $request, Invoice $invoice): RedirectResponse
     {
         $validated = $request->validate([
-            'invoice_number' => ['required', 'string', 'max:100'],
+            'invoice_number' => ['required', 'string', 'max:100', Rule::unique('invoices', 'invoice_number')->ignore($invoice->id)],
             'invoice_date' => ['required', 'string', 'max:50'],
             'invoice_format' => ['required', 'in:LUT,IGST'],
             'delivery_term' => ['required', 'string', 'max:50'],

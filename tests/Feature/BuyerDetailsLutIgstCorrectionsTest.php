@@ -321,4 +321,57 @@ class BuyerDetailsLutIgstCorrectionsTest extends TestCase
         $editResponse->assertSee('id="displayIgstRoundOff"', false);
         $editResponse->assertSee('id="displayTotalInrWithIgst"', false);
     }
+
+    /**
+     * 6. Test Duplicate Invoice Number Validation (Create & Edit)
+     */
+    public function test_duplicate_invoice_number_validation(): void
+    {
+        $items = [
+            [
+                'item_no' => 1,
+                'quantity' => 100.000,
+                'rate' => 20.000,
+                'amount' => 2000.00,
+            ],
+        ];
+
+        $baseData = [
+            'invoice_number' => 'RG-DUP-001',
+            'invoice_date' => '27.11.2026',
+            'invoice_format' => 'LUT',
+            'delivery_term' => 'CIF',
+            'currency' => 'USD',
+            'exchange_rate' => 94.20,
+            'consignee_mode' => 'consigner',
+            'consigner_id' => $this->consignee->id,
+            'items_json' => json_encode($items),
+        ];
+
+        $this->actingAs($this->user)->post(route('invoices.store'), $baseData)->assertSessionHasNoErrors();
+        $first = Invoice::where('invoice_number', 'RG-DUP-001')->firstOrFail();
+
+        // Create view lists RG-DUP-001 in existingInvoiceNumbersSet
+        $createView = $this->actingAs($this->user)->get(route('invoices.create'));
+        $createView->assertStatus(200);
+        $createView->assertSee('RG-DUP-001');
+        $createView->assertSee('validateInvoiceNumber');
+
+        // Attempting to store duplicate invoice number fails validation
+        $dupStore = $this->actingAs($this->user)->post(route('invoices.store'), $baseData);
+        $dupStore->assertSessionHasErrors(['invoice_number']);
+
+        // Create second invoice with unique number
+        $secondData = array_merge($baseData, ['invoice_number' => 'RG-DUP-002']);
+        $this->actingAs($this->user)->post(route('invoices.store'), $secondData)->assertSessionHasNoErrors();
+        $second = Invoice::where('invoice_number', 'RG-DUP-002')->firstOrFail();
+
+        // Updating second invoice to first's number fails validation
+        $dupUpdate = $this->actingAs($this->user)->put(route('invoices.update', $second), $baseData);
+        $dupUpdate->assertSessionHasErrors(['invoice_number']);
+
+        // Updating first invoice keeping its own number succeeds
+        $ownUpdate = $this->actingAs($this->user)->put(route('invoices.update', $first), $baseData);
+        $ownUpdate->assertSessionHasNoErrors();
+    }
 }
