@@ -500,7 +500,7 @@
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="suppliedByCell" style="background: #fafafa;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
-                <strong>MANUFACTURED / SUPPLIED BY :</strong>
+                <strong>DRAWBACK &amp; UNDER EPCG SCHEME :</strong>
                 <span class="fw-bold" id="suppliedByNameDisplay" style="white-space: pre-line;">{{ $invoice['supplied_by_name'] ?? ($consigner?->name ?? 'RELIANCE GRANITO') }}</span>
                 @if(!empty($invoice['supplied_by_gstin']))
                   &nbsp;|&nbsp; <strong>GSTIN :</strong> <span class="font-monospace fw-bold" id="suppliedByGstinDisplay">{{ $invoice['supplied_by_gstin'] }}</span>
@@ -530,9 +530,6 @@
               <div>
                 <strong>DRAWBACKS UNDER EPCG :</strong>
                 <span id="epcgDetailsDisplay">{{ !empty($epcgVal) ? $epcgVal : $drawbackVal }}</span>
-                @if(!empty($drawbackVal) && !empty($epcgVal) && $drawbackVal !== $epcgVal)
-                  &nbsp;|&nbsp; <strong>DRAWBACK:</strong> <span id="drawbackDetailsDisplay">{{ $drawbackVal }}</span>
-                @endif
               </div>
             </div>
           </td>

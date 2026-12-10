@@ -859,10 +859,11 @@ class InvoiceExportImprovementTest extends TestCase
         $showResponse->assertSee('PORCELAIN GLAZED TILES');
         $showResponse->assertSee('69072100');
 
-        // Supplied by section
+        // Supplied by / Drawback & EPCG section
+        $showResponse->assertSee('DRAWBACK &amp; UNDER EPCG SCHEME :', false);
         $showResponse->assertSee('RELIANCE GRANITO CERAMICS');
         $showResponse->assertSee('SUP-26-009');
-        $showResponse->assertSee('DUTY DRAWBACK UNDER SECTION 75');
+        $showResponse->assertDontSee('DRAWBACK:');
         $showResponse->assertSee('EPCG SCHEME NO. 0530009842');
 
         // Bank account number 777705052052
