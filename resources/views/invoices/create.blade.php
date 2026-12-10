@@ -453,13 +453,10 @@
           <div class="card-body p-3">
             
             <div class="row g-2 mb-2">
-              <div class="col-7">
+              <div class="col-12">
                 <label class="form-label small fw-semibold text-muted mb-0.5">Container Number(s)</label>
                 <input type="text" name="container_number" id="inputContainer" class="form-control form-control-sm font-monospace fw-bold text-uppercase" value="{{ $invoice['container_number'] ?? '' }}" oninput="onContainerNumberInput(this.value)" placeholder="e.g. TCLU7789571, MEDU1234567">
-              </div>
-              <div class="col-5">
-                <label class="form-label small fw-semibold text-muted mb-0.5">Vehicle Number</label>
-                <input type="text" name="trailer_number" id="inputTrailer" class="form-control form-control-sm font-monospace fw-bold text-uppercase" value="{{ $invoice['trailer_number'] ?? '' }}" oninput="syncVariable('trailerNoDisplay', this.value)" placeholder="e.g. GJ12BW1234">
+                <input type="hidden" name="trailer_number" id="inputTrailer" value="{{ $invoice['trailer_number'] ?? '' }}">
               </div>
             </div>
 
@@ -1329,10 +1326,16 @@ function renderItemsForm() {
         ` : ''}
       </div>
 
-      <!-- Container Number (Per Item) -->
-      <div class="mb-2">
-        <label class="form-label small fw-semibold text-muted mb-0.5">Container Number</label>
-        <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. DFSU3044515" value="${escapeHtml(item.container_no || '')}" oninput="updateItemField(${idx}, 'container_no', this.value, false)">
+      <!-- Container & Vehicle Number (Per Item) -->
+      <div class="row g-2 mb-2">
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted mb-0.5">Container Number</label>
+          <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. DFSU3044515" value="${escapeHtml(item.container_no || '')}" oninput="updateItemField(${idx}, 'container_no', this.value, false)">
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-semibold text-muted mb-0.5">Vehicle Number</label>
+          <input type="text" class="form-control form-control-sm font-monospace text-uppercase" placeholder="e.g. GJ12BW1234" value="${escapeHtml(item.trailer_no || '')}" oninput="updateItemField(${idx}, 'trailer_no', this.value, false)">
+        </div>
       </div>
 
       <div class="row g-2 mb-2">
@@ -1444,16 +1447,22 @@ function updateItemField(idx, field, value, isNumeric) {
     if (field === 'container_no') {
       syncContainersFromItems();
     }
-    if (field === 'trailer_no' && idx === 0) {
-      const tInput = document.getElementById('inputTrailer');
-      if (tInput) tInput.value = value;
-      syncVariable('trailerNoDisplay', value);
+    if (field === 'trailer_no') {
+      syncTrailersFromItems();
     }
     if (field === 'net_weight' || field === 'gross_weight') {
       autoSumWeights();
     }
   }
   recalculateTotals();
+}
+
+function syncTrailersFromItems() {
+  const allTrailers = Array.from(new Set(invoiceItems.map(it => (it.trailer_no || '').trim()).filter(Boolean)));
+  const trailerStr = allTrailers.join(', ');
+  const tInput = document.getElementById('inputTrailer');
+  if (tInput) tInput.value = trailerStr;
+  syncVariable('trailerNoDisplay', trailerStr);
 }
 
 function syncContainersFromItems() {
@@ -1685,6 +1694,12 @@ function prepareInvoiceSubmission() {
   const cEl = document.getElementById("inputContainer");
   if (cEl && allContainers.length > 0) {
     cEl.value = allContainers.join(', ');
+  }
+
+  const allTrailers = Array.from(new Set(invoiceItems.map(it => (it.trailer_no || '').trim()).filter(Boolean)));
+  const tEl = document.getElementById("inputTrailer");
+  if (tEl && allTrailers.length > 0) {
+    tEl.value = allTrailers.join(', ');
   }
 
   document.getElementById("hiddenItemsJson").value = JSON.stringify(invoiceItems);
