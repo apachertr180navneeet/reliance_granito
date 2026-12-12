@@ -496,12 +496,21 @@
         </tr>
 
         <!-- Manufactured / Supplied By & Export Schemes Rows -->
-        <tr style="border-bottom: 1px solid #000; font-size: 9px;" id="suppliedBySectionRow">
+        @php
+          $suppliedByName = trim((string) ($invoice['supplied_by_name'] ?? ''));
+          $hasSuppliedByDetails = $suppliedByName !== ''
+            || !empty($invoice['supplied_by_gstin'])
+            || !empty($invoice['supplied_by_invoice_no'])
+            || !empty($invoice['supplied_by_cgst'])
+            || !empty($invoice['supplied_by_sgst'])
+            || !empty($invoice['supplied_by_igst']);
+        @endphp
+        <tr style="border-bottom: 1px solid #000; font-size: 9px; {{ $hasSuppliedByDetails ? '' : 'display: none;' }}" id="suppliedBySectionRow">
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="suppliedByCell" style="background: #fafafa;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
                 <strong>DRAWBACK &amp; UNDER EPCG SCHEME :</strong>
-                <span class="fw-bold" id="suppliedByNameDisplay" style="white-space: pre-line;">{{ $invoice['supplied_by_name'] ?? ($consigner?->name ?? 'RELIANCE GRANITO') }}</span>
+                <span class="fw-bold" id="suppliedByNameDisplay" style="white-space: pre-line;">{{ $suppliedByName }}</span>
                 @if(!empty($invoice['supplied_by_gstin']))
                   &nbsp;|&nbsp; <strong>GSTIN :</strong> <span class="font-monospace fw-bold" id="suppliedByGstinDisplay">{{ $invoice['supplied_by_gstin'] }}</span>
                 @endif
@@ -528,7 +537,7 @@
           <td colspan="{{ $colCount }}" class="px-2 py-1" id="schemesCell" style="background: #fff;">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <div>
-                <strong>DRAWBACKS UNDER EPCG :</strong>
+                <strong>DRAWBACK &amp; UNDER EPCG SCHEME :</strong>
                 <span id="epcgDetailsDisplay">{{ !empty($epcgVal) ? $epcgVal : $drawbackVal }}</span>
               </div>
             </div>

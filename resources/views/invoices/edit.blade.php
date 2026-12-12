@@ -577,7 +577,7 @@
           <div class="card-body p-3">
             <div class="mb-2.5">
               <label class="form-label small fw-semibold text-muted mb-0.5">DRAWBACK &amp; UNDER EPCG SCHEME</label>
-              <textarea name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('suppliedByNameDisplay', this.value)" placeholder="e.g. RELIANCE GRANITO&#10;GSTIN: 08ABEFR3842G1Z5 | INV NO: RG-26-001">{{ $invoice['supplied_by_name'] ?? 'RELIANCE GRANITO' }}</textarea>
+              <textarea name="supplied_by_name" id="inputSuppliedByName" class="form-control form-control-sm font-monospace" rows="3" oninput="syncVariable('suppliedByNameDisplay', this.value); const sbr = document.getElementById('suppliedBySectionRow'); if (sbr) sbr.style.display = this.value.trim() ? '' : 'none';" placeholder="e.g. THIRD PARTY THRU : ...">{{ $invoice['supplied_by_name'] ?? '' }}</textarea>
             </div>
             <div>
               <label class="form-label small fw-semibold text-muted mb-0.5">DRAWBACK &amp; UNDER EPCG SCHEME</label>
