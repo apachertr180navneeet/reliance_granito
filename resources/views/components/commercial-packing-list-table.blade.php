@@ -108,13 +108,8 @@
     <!-- Top Header Title Row -->
     <div style="border-bottom: 2px solid #000; padding: 8px 12px; background: #fff; color: #000;">
       <div class="d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-2" style="min-width: 140px; text-align: left;">
-          <div style="width: 32px; height: 32px; border: 2px solid #0284c7; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #0284c7; font-size: 14px; clip-path: polygon(50% 0%, 0% 100%, 100% 100%);">
-            ▲
-          </div>
-          <div style="font-size: 9px; font-weight: 800; line-height: 1.1; color: #0369a1;">
-            RELIANCE GRANITO
-          </div>
+        <div class="d-flex align-items-center" style="min-width: 140px; text-align: left;">
+          <img src="{{ asset('images/reliance-granito-logo.jpg') }}" alt="RELIANCE GRANITO" style="height: 44px; width: auto; max-width: 130px; object-fit: contain; display: block;">
         </div>
 
         <div class="text-center flex-grow-1">
@@ -164,7 +159,7 @@
                   Invoice No. / Date
                   <div class="fw-bold text-dark fs-7 mt-0.5">
                     @if(!empty($invoice['invoice_number']))
-                      {{ $invoice['invoice_number'] }} &bull; {{ $invoice['invoice_date'] ?? '' }}
+                      {{ $invoice['invoice_number'] }} / {{ $invoice['invoice_date'] ?? '' }}
                     @else
                       {{ $invoice['invoice_date'] ?? '' }}
                     @endif
@@ -353,7 +348,7 @@
             
             <div style="height: 45px;"></div>
             
-            <div class="fw-bold" style="font-size: 9.5px; border-top: 1px dotted #333; padding-top: 3px; display: inline-block; min-width: 200px;">
+            <div class="fw-bold" style="font-size: 9.5px; padding-top: 3px; display: inline-block; min-width: 200px;">
               {{ $certifications['signatory_title'] ?? ($settings->signatory_title ?? 'Partner / Manager') }}
             </div>
           </td>

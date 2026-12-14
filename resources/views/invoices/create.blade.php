@@ -1049,7 +1049,7 @@ function updateInvoiceNoHeader() {
   const display = document.getElementById("invNoDisplay");
   if (display) {
     if (invNo && invDate) {
-      display.textContent = invNo + " • " + invDate;
+      display.textContent = invNo + " / " + invDate;
     } else if (invNo) {
       display.textContent = invNo;
     } else {
