@@ -41,7 +41,12 @@ class InvoiceController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $invoices = $query->latest()->paginate(12)->withQueryString();
+        $perPage = (int) $request->input('per_page', 10);
+        if (! in_array($perPage, [5, 10, 25, 50], true)) {
+            $perPage = 10;
+        }
+
+        $invoices = $query->latest()->paginate($perPage)->withQueryString();
 
         return view('invoices.index', compact('invoices'));
     }

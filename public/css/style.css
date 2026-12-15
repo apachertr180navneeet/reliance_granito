@@ -2874,6 +2874,15 @@ body.sidebar-open .sidebar-backdrop {
   opacity: 0.7;
 }
 
+/* Hide Laravel bootstrap-5 duplicate "Showing X to Y of Z results" inside custom footers */
+.pagination-controls-only nav > div.d-none > div.small.text-muted {
+  display: none !important;
+}
+
+.pagination-controls-only nav {
+  justify-content: flex-end !important;
+}
+
 
 .consigner-data-table {
   width: 100%;

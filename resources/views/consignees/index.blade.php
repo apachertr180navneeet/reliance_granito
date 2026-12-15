@@ -731,7 +731,7 @@
           </select>
         </div>
 
-        <div>
+        <div class="pagination-controls-only">
           {{ $consignees->appends(request()->query())->links('pagination::bootstrap-5') }}
         </div>
       </div>

@@ -51,7 +51,8 @@
   <!-- Filters & Search Bar Card -->
   <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; border: 1px solid #E2E8F0;">
     <div class="card-body p-3">
-      <form action="{{ route('invoices.index') }}" method="GET" class="row g-2 align-items-center">
+      <form action="{{ route('invoices.index') }}" method="GET" id="invoicesFilterForm" class="row g-2 align-items-center">
+        <input type="hidden" name="per_page" id="invoicePerPageInput" value="{{ request('per_page', $invoices->perPage()) }}">
         <div class="col-md-6 col-lg-7">
           <div class="input-group">
             <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
@@ -203,12 +204,41 @@
       </table>
     </div>
 
-    @if($invoices->hasPages())
-    <div class="card-footer bg-white py-3 px-3 border-top">
-      {{ $invoices->links() }}
+    @if($invoices->total() > 0)
+    <div class="card-footer bg-white border-top py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-2" id="invoicesTableFooter" style="border-top: 1px solid #F1F5F9 !important;">
+      <div class="text-muted small" style="font-size: 0.82rem;">
+        Showing <span class="fw-semibold text-dark">{{ $invoices->firstItem() ?? 0 }}</span> &ndash; <span class="fw-semibold text-dark">{{ $invoices->lastItem() ?? 0 }}</span> of <span class="fw-semibold text-dark">{{ $invoices->total() }}</span> invoices
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="d-flex align-items-center gap-1.5">
+          <label for="invoicePerPageSelector" class="text-muted small mb-0" style="font-size: 0.78rem;">Rows:</label>
+          <select id="invoicePerPageSelector" class="form-select form-select-sm py-1 px-2" style="width: 70px; font-size: 0.78rem; border-radius: 7px; border-color: #E2E8F0;" onchange="changeInvoicePerPage(this.value)">
+            <option value="5" {{ $invoices->perPage() == 5 ? 'selected' : '' }}>5</option>
+            <option value="10" {{ $invoices->perPage() == 10 ? 'selected' : '' }}>10</option>
+            <option value="25" {{ $invoices->perPage() == 25 ? 'selected' : '' }}>25</option>
+            <option value="50" {{ $invoices->perPage() == 50 ? 'selected' : '' }}>50</option>
+          </select>
+        </div>
+
+        <div class="pagination-controls-only">
+          {{ $invoices->appends(request()->query())->links('pagination::bootstrap-5') }}
+        </div>
+      </div>
     </div>
     @endif
   </div>
 
 </main>
+
+<script>
+  function changeInvoicePerPage(value) {
+    const input = document.getElementById('invoicePerPageInput');
+    const form = document.getElementById('invoicesFilterForm');
+    if (input && form) {
+      input.value = value;
+      form.submit();
+    }
+  }
+</script>
 @endsection
