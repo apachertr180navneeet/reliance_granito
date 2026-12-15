@@ -98,7 +98,7 @@ Route::middleware('auth')->group(function () {
                 return app(InvoiceController::class)->update($request, $invoice);
             }
 
-            return app(InvoiceController::class)->destroy($request, $invoice);
+            return app(InvoiceController::class)->destroy($invoice);
         })->name('destroy');
     });
 });

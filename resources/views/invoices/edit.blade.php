@@ -1091,7 +1091,7 @@ function onTrailerChange(val) {
 function copyConsigneeToBuyerOther() {
   const select = document.getElementById("consignerSelect");
   if (!select.value) {
-    alert("Please select a Consignee / Buyer Master first.");
+    showToast("Please select a Consignee / Buyer Master first.", "warning");
     return;
   }
   const opt = select.options[select.selectedIndex];
@@ -1525,7 +1525,7 @@ function addNewItem() {
 
 function removeItem(idx) {
   if (invoiceItems.length <= 1) {
-    alert("At least one line item is required in the commercial invoice.");
+    showToast("At least one line item is required in the commercial invoice.", "warning");
     return;
   }
   invoiceItems.splice(idx, 1);

@@ -1055,7 +1055,7 @@
             if (window.showToast) {
                 showToast(err.message || 'Error communicating with database', 'danger');
             } else {
-                alert(err.message || 'Error communicating with database');
+                showToast(err.message || 'Error communicating with database', 'error');
             }
         } finally {
             if (btn) btn.disabled = false;
@@ -1183,7 +1183,7 @@
                 if (window.showToast) {
                     showToast(result.message || 'Error deleting consigner.', 'danger');
                 } else {
-                    alert(result.message || 'Error deleting consigner.');
+                    showToast(result.message || 'Error deleting consigner.', 'error');
                 }
             }
         } catch (err) {
@@ -1191,7 +1191,7 @@
             if (window.showToast) {
                 showToast('Error communicating with database', 'danger');
             } else {
-                alert('Error communicating with database');
+                showToast('Error communicating with database', 'error');
             }
         } finally {
             if (deleteBtn) {
@@ -1203,7 +1203,14 @@
 
     // Reset Demo Data
     async function resetDemoData() {
-        if (!confirm('Restore default verified consigners?')) return;
+        const confirmed = await window.confirmAction({
+            title: 'Restore Default Consigners?',
+            text: 'Restore default verified consigners?',
+            icon: 'question',
+            confirmButtonText: 'Yes, Restore',
+            confirmButtonColor: '#2563eb'
+        });
+        if (!confirmed) return;
 
         try {
             const response = await fetch('/consigners/reset-demo', {
@@ -1219,7 +1226,7 @@
                 showToast(result.message || 'Demo dataset restored successfully.', 'success');
                 setTimeout(() => window.location.reload(), 600);
             } else {
-                alert(result.message || 'Error restoring demo data');
+                showToast(result.message || 'Error restoring demo data', 'error');
             }
         } catch (err) {
             console.error(err);

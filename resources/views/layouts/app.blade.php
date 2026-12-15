@@ -139,6 +139,8 @@
 
     <!-- Bootstrap 5 JavaScript Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         // Setup CSRF header for all fetch requests
@@ -160,8 +162,41 @@
         sidebarBackdrop?.addEventListener('click', toggleSidebar);
         sidebarCloseBtn?.addEventListener('click', toggleSidebar);
 
-        // Global Toast Notification Helper
+        // SweetAlert2 Toast Mixin
+        window.SwalToast = (typeof Swal !== 'undefined')
+            ? Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                showCloseButton: true,
+                timer: 3500,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer);
+                    toast.addEventListener('mouseleave', Swal.resumeTimer);
+                }
+            })
+            : null;
+
+        // Global Toast Notification Helper (SweetAlert2 Toast with Bootstrap fallback)
         window.showToast = function(message, type = 'info') {
+            const normalizedType = type === 'danger' ? 'error' : type;
+            const iconMap = {
+                success: 'success',
+                error: 'error',
+                warning: 'warning',
+                info: 'info',
+            };
+            const icon = iconMap[normalizedType] || 'info';
+
+            if (window.SwalToast) {
+                window.SwalToast.fire({
+                    icon: icon,
+                    title: message,
+                });
+                return;
+            }
+
             const toastEl = document.getElementById('globalToast');
             const msgEl = document.getElementById('globalToastMessage');
             const iconEl = document.getElementById('globalToastIcon');
@@ -169,11 +204,11 @@
 
             msgEl.textContent = message;
 
-            if (type === 'success') {
+            if (icon === 'success') {
                 iconEl.className = 'bi bi-check-circle-fill text-success fs-5';
-            } else if (type === 'danger' || type === 'error') {
+            } else if (icon === 'error') {
                 iconEl.className = 'bi bi-exclamation-octagon-fill text-danger fs-5';
-            } else if (type === 'warning') {
+            } else if (icon === 'warning') {
                 iconEl.className = 'bi bi-exclamation-triangle-fill text-warning fs-5';
             } else {
                 iconEl.className = 'bi bi-info-circle-fill text-primary fs-5';
@@ -183,14 +218,84 @@
             toast.show();
         };
 
+        // Global SweetAlert2 Confirmation Dialog Helper
+        window.confirmAction = async function(options = {}) {
+            const title = options.title || 'Are you sure?';
+            const text = options.text || '';
+            const icon = options.icon || 'warning';
+            const confirmButtonText = options.confirmButtonText || 'Yes, proceed';
+            const cancelButtonText = options.cancelButtonText || 'Cancel';
+            const confirmButtonColor = options.confirmButtonColor || (icon === 'warning' ? '#dc2626' : '#2563eb');
+
+            if (typeof Swal === 'undefined') {
+                return window.confirm(text || title);
+            }
+
+            const result = await Swal.fire({
+                title: title,
+                text: text,
+                icon: icon,
+                showCancelButton: true,
+                confirmButtonColor: confirmButtonColor,
+                cancelButtonColor: '#64748b',
+                confirmButtonText: confirmButtonText,
+                cancelButtonText: cancelButtonText,
+                reverseButtons: true,
+                focusCancel: true,
+            });
+
+            return Boolean(result.isConfirmed);
+        };
+
+        // Intercept any form with data-confirm attribute and show SweetAlert2 confirmation
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (!form || !form.matches('form[data-confirm]')) return;
+            if (form.dataset.confirmed === 'true') {
+                delete form.dataset.confirmed;
+                return;
+            }
+
+            e.preventDefault();
+
+            window.confirmAction({
+                title: form.dataset.confirmTitle || 'Confirm Action',
+                text: form.dataset.confirm,
+                icon: form.dataset.confirmIcon || 'warning',
+                confirmButtonText: form.dataset.confirmButton || 'Yes, delete it',
+                cancelButtonText: form.dataset.cancelButton || 'Cancel',
+                confirmButtonColor: form.dataset.confirmColor || '#dc2626',
+            }).then((confirmed) => {
+                if (confirmed) {
+                    form.dataset.confirmed = 'true';
+                    form.submit();
+                }
+            });
+        });
+
         @if(session('success'))
             document.addEventListener('DOMContentLoaded', function() {
-                showToast("{{ session('success') }}", 'success');
+                showToast(@json(session('success')), 'success');
             });
         @endif
         @if(session('error'))
             document.addEventListener('DOMContentLoaded', function() {
-                showToast("{{ session('error') }}", 'danger');
+                showToast(@json(session('error')), 'error');
+            });
+        @endif
+        @if(session('warning'))
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast(@json(session('warning')), 'warning');
+            });
+        @endif
+        @if(session('info'))
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast(@json(session('info')), 'info');
+            });
+        @endif
+        @if($errors->any())
+            document.addEventListener('DOMContentLoaded', function() {
+                showToast(@json($errors->first()), 'error');
             });
         @endif
     </script>

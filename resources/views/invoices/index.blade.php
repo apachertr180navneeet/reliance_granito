@@ -176,7 +176,7 @@
                 <a href="{{ route('invoices.edit', $inv) }}" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Edit Invoice Docket">
                   <i class="bi bi-pencil"></i>
                 </a>
-                <form action="{{ route('invoices.destroy', $inv) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Commercial Invoice #{{ $inv->invoice_number }}?');">
+                <form action="{{ route('invoices.destroy', $inv) }}" method="POST" class="d-inline" data-confirm="Are you sure you want to delete Commercial Invoice #{{ $inv->invoice_number }}?" data-confirm-title="Delete Invoice?" data-confirm-button="Yes, Delete">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Invoice">

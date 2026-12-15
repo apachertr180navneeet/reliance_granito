@@ -471,7 +471,7 @@ async function switchDocument(docName, streamUrl) {
   } catch (err) {
     console.error("Error switching document:", err);
     hideLoading();
-    alert(`Could not load document: ${err.message}`);
+    showToast(`Could not load document: ${err.message}`, "error");
     ui.emptyHero.style.display = "flex";
   } finally {
     hideLoading();
@@ -505,7 +505,7 @@ async function reloadCurrentPdf() {
     }
   } catch (err) {
     console.error("Could not reload PDF:", err);
-    alert(`Failed to reload PDF: ${err.message}`);
+    showToast(`Failed to reload PDF: ${err.message}`, "error");
   } finally {
     hideLoading();
   }
@@ -526,18 +526,23 @@ function resetDocumentEdits() {
     }
     return;
   }
-  if (!confirm("Are you sure you want to revert all masks and annotations on this document?")) {
-    return;
-  }
-  App.annotations = {};
-  App.selectedId = null;
-  saveSnapshot();
-  updateSaveBadge(false);
-  redraw();
-  syncFormatBar(null);
-  if (window.showToast) {
-    showToast("Reverted annotations to clean document", "info");
-  }
+  window.confirmAction({
+    title: "Revert All Annotations?",
+    text: "Are you sure you want to revert all masks and annotations on this document?",
+    icon: "warning",
+    confirmButtonText: "Yes, Revert",
+  }).then((confirmed) => {
+    if (!confirmed) return;
+    App.annotations = {};
+    App.selectedId = null;
+    saveSnapshot();
+    updateSaveBadge(false);
+    redraw();
+    syncFormatBar(null);
+    if (window.showToast) {
+      showToast("Reverted annotations to clean document", "info");
+    }
+  });
 }
 
 // Fit document to viewport width
@@ -628,7 +633,7 @@ function handleDrop(e) {
       };
       reader.readAsArrayBuffer(file);
     } else {
-      alert("Please drop a valid PDF document.");
+      showToast("Please drop a valid PDF document.", "warning");
     }
   }
 }
@@ -682,7 +687,7 @@ async function loadPdfBytes(arrayBuffer, name) {
     updateDock();
   } catch (err) {
     console.error("PDF Parsing error:", err);
-    alert("Could not render PDF: " + err.message);
+    showToast("Could not render PDF: " + err.message, "error");
     ui.emptyHero.style.display = "flex";
   } finally {
     hideLoading();
@@ -1400,7 +1405,7 @@ async function zoomChange(delta) {
 
 function applyConsignerStamp(consignerId, targetX = null, targetY = null) {
   if (!App.pdfDoc) {
-    alert("Please upload or select an export PDF document first before stamping.");
+    showToast("Please upload or select an export PDF document first before stamping.", "warning");
     return;
   }
 
@@ -1607,7 +1612,7 @@ async function downloadPdf() {
     showToast(`PDF exported successfully & saved to MySQL database!`, "success");
   } catch (err) {
     console.error("PDF Export Error:", err);
-    alert("Error compiling PDF: " + err.message);
+    showToast("Error compiling PDF: " + err.message, "error");
     ui.docStatusLabel.textContent = "Error exporting PDF";
   }
 }

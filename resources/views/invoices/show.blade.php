@@ -50,7 +50,7 @@
         <span>Print / Save PDF</span>
       </button>
 
-      <form action="{{ route('invoices.destroy', $invoiceModel) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Commercial Invoice #{{ $invoiceModel->invoice_number }}?');">
+      <form action="{{ route('invoices.destroy', $invoiceModel) }}" method="POST" class="d-inline" data-confirm="Are you sure you want to delete Commercial Invoice #{{ $invoiceModel->invoice_number }}?" data-confirm-title="Delete Invoice?" data-confirm-button="Yes, Delete">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn btn-outline-danger d-inline-flex align-items-center gap-2 px-3 py-2" title="Delete Invoice">
